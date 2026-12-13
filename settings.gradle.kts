@@ -1,4 +1,4 @@
-rootProject.name = "morphe-patches-template"
+rootProject.name = "ytm-playlist-navigation-search"
 
 pluginManagement {
     repositories {
