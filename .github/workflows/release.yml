@@ -34,11 +34,16 @@ jobs:
       - name: Install dependencies
         run: npm install
 
-      # Build and generate the patch catalogue before semantic-release can publish.
-      # Refuse to publish a bundle that Manager would display as "0 apps to patch".
-      - name: Build and validate Morphe patch catalogue
+      # Every branch must compile. Only release branches must contain a publishable patch.
+      - name: Build Morphe patches
+        run: ./gradlew :patches:buildAndroid :patches:generatePatchesList --no-daemon
+
+      # Research/feature branches are not release branches in .releaserc. They may
+      # legitimately have an empty catalogue while implementation is in progress.
+      # Keep the zero-patch guard on main/dev so an empty Manager bundle can never ship.
+      - name: Validate release catalogue
+        if: github.ref == 'refs/heads/main' || github.ref == 'refs/heads/dev'
         run: |
-          ./gradlew :patches:buildAndroid :patches:generatePatchesList --no-daemon
           node -e "const fs=require('fs'); const data=JSON.parse(fs.readFileSync('patches-list.json','utf8')); if (!Array.isArray(data.patches) || data.patches.length === 0) { console.error('Refusing release: patches-list.json contains zero patches.'); process.exit(1); } console.log('Validated '+data.patches.length+' registered patch(es).');"
 
       # Semantic release runs its own Gradle build command.
