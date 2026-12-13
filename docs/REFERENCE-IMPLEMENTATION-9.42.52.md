@@ -68,3 +68,20 @@ The current upstream Morphe source provides two more relevant references:
 A separate upstream YouTube (not YouTube Music) `PlaylistSearchPatch` adds a new playlist search menu item and uses a custom dialog/request/results sheet. That implementation is deliberately **not** suitable for this request: it adds a second button and custom search UI, while the requested behavior replaces the existing YTM Comments action and opens YTM's native filter fragment.
 
 The integration boundary is therefore clearer, but the blocker remains: we still need the exact 9.42.52 Comments button command and a page-ID capture hook independent of Downloads. No runnable feature patch or catalogue entry has been added.
+
+
+## Source-baseline provenance and current interception blocker
+
+The reference APK analysis is reproducible against the public decompilation repository:
+
+- Source: `https://github.com/mohamedbassem612/youtube-music-decompiled`
+- Baseline: YouTube Music **9.42.52**, arm64-v8a.
+- APK SHA-256 recorded by that repository: `9c38d63907362715f6172545bcb36f11ddbd45f014938626068016f06dcc3c56`.
+- Decompiled source commit: `92db0ece9613e6318075715b3b589d2ed201b219`.
+- The repository reports 170 JADX decompilation errors and explicitly notes that recovered Java is analysis-only, not buildable source.
+
+This confirms that the native `aotp` route documented above is grounded in the same 9.42.52 APK baseline. It does **not** expose the playlist-header Comments button's command in a reliable, directly searchable form. A broad interception of every `ajwo` command would risk replacing unrelated playlist/player actions and is not acceptable.
+
+The requested behavior remains strictly: replace the existing playlist-header Comments action in place with native playlist-scoped filtering; preference off preserves the original action. No extra search button, global search, or custom dialog is in scope.
+
+The next safe implementation step is to identify the header's specific rendered component/action binding (or its unique command payload) in the target DEX, then fingerprint that exact call site. Until that is known, do not add a generic command resolver override or publish a bundle.
