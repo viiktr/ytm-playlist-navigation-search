@@ -1,6 +1,6 @@
 # YTM 9.42.52 reference implementation notes
 
-This branch intentionally uses **YouTube Music 9.42.52** as the available reference target, as requested. It is not a compatibility claim for 9.50.51. The main branch's 9.50.51 target is unchanged.
+This branch intentionally uses **YouTube Music 9.42.52** as the available reference target. It is not a compatibility claim for 9.50.51. The main branch's 9.50.51 target is unchanged.
 
 ## User-visible contract
 
@@ -11,16 +11,24 @@ This branch intentionally uses **YouTube Music 9.42.52** as the available refere
 - On: replace only the playlist-header Comments action with YTM's native playlist-filter action.
 - Do not change the overflow-menu action or player action buttons.
 
-## Confirmed native route (9.42.52 reference)
+## Confirmed native route and protobuf shape
 
-The decompilation notes already recorded in the project identify the native route:
+The publicly available YTM decompilation contains the exact generated-message definitions and handler for this route:
 
-1. The native action is an `aotp` protobuf extension on the `ajwo` command.
-2. YTM's handler `gez.h(ajwo, affd)` reads the playlist ID from that extension.
-3. The handler creates `PlaylistFilterSearchInputFragment` (obfuscated type `ilc`), supplies the `playlist_id` argument, and opens the fragment.
-4. The fragment performs playlist-scoped filtering using browse ID `FEplaylist_filter_search`.
+1. `aotp` is a generated protobuf message with one public string field, `c`.
+2. Its static extension descriptor `aotp.b` is registered on `ajwo.a` with field number **1986** and message type `aotp`.
+3. YTM's command handler `gez.h(ajwo, affd)` reads that extension, reads `aotp.c` as the playlist ID, puts it in the fragment arguments under `playlist_id`, creates `ilc` (`PlaylistFilterSearchInputFragment`), and opens it in the fragment container.
+4. The native fragment/data-service path uses browse ID `FEplaylist_filter_search`. Its data service builds playlist-scoped request data from the selected playlist's video identifiers; this is not a global search.
+5. The native command can therefore be described as an `ajwo` command carrying extension `aotp.b` whose payload has `c = playlistId`. The app's own command handler performs the navigation and native fragment setup.
 
-**Important:** this is not equivalent to opening a global search screen or issuing a bare browse request. The native input fragment is responsible for the playlist-filter UI and request context. Do not replace it with a global search intent.
+This establishes the extension number and payload field that were previously unknown. It does **not** establish the exact Comments-button command fingerprint or prove that a proposed DEX hook is safe.
+
+Reference source files in the public decompilation:
+- `sources/defpackage/aotp.java`: extension registration (field 1986) and payload string field `c`.
+- `sources/defpackage/ajwo.java`: command message.
+- `sources/defpackage/gez.java`: `h(ajwo, affd)` native playlist-filter command handler.
+- `sources/defpackage/ikv.java`: playlist-filter data-service request path.
+- `sources/defpackage/ilc.java`: native input fragment.
 
 ## Existing Morphe integration points
 
@@ -29,7 +37,7 @@ The upstream Morphe source has two useful building blocks:
 - `LithoButtonCommandFingerprint` in `patches/src/main/kotlin/app/morphe/patches/youtube/interaction/ask/Fingerprints.kt` locates the command executor used by a tapped Litho button. The Ask Flyout Menu patch demonstrates how to intercept this executor and inspect/replace a command.
 - `PlaylistPageFilter` in `extensions/music/src/main/java/app/morphe/extension/music/patches/components/PlaylistPageFilter.java` already parses playlist IDs from the `music_page_header.` component. However, its capture is currently gated by `DownloadsPatch.isFlyoutMenuOverridden()`; this feature must have an independent page-ID capture path rather than relying on Downloads being enabled.
 
-Morphe's Android Auto patch also defines `PhoneBrowseRequestCallsFingerprint` in `patches/src/main/kotlin/app/morphe/patches/music/misc/androidauto/Fingerprints.kt`. Its corresponding `patchPhoneBrowseClient()` helper in `AndroidAutoPatch.kt` creates a phone browse request, sets its browse ID, initializes tracking, and sends it. This is useful reference code, but the browse bridge alone does not recreate the native input fragment or its `aotp` command.
+Morphe's Android Auto patch also defines `PhoneBrowseRequestCallsFingerprint` in `patches/src/main/kotlin/app/morphe/patches/music/misc/androidauto/Fingerprints.kt`. Its corresponding `patchPhoneBrowseClient()` helper in `AndroidAutoPatch.kt` creates a phone browse request, sets its browse ID, initializes tracking, and sends it. This is not needed to open the native filter input fragment: the native `aotp` command handler already performs that navigation. The fragment itself owns the subsequent playlist-scoped filter request.
 
 ## Implementation sequence
 
@@ -37,13 +45,13 @@ Morphe's Android Auto patch also defines `PhoneBrowseRequestCallsFingerprint` in
 2. Add an independent playlist-page ID capture hook, scoped to playlist headers only.
 3. Identify the playlist-header Comments command in the 9.42.52 target and intercept it at the Litho command executor. Do not match generic/player buttons by label alone.
 4. When the preference is Off, pass the original command through byte-for-byte.
-5. When On and a valid playlist ID is available, construct the native `ajwo` command with the `aotp` playlist-filter extension and let YTM's own command handler open `PlaylistFilterSearchInputFragment`.
+5. When On and a valid playlist ID is available, construct an `ajwo` command with extension `aotp.b` (field 1986) and payload `aotp.c = playlistId`; send it through YTM's existing command executor so YTM's own handler opens the native input fragment.
 6. If the command or playlist ID cannot be safely resolved, fail open to the original Comments action; never launch global search.
 7. Build against 9.42.52, validate the generated Morphe catalogue contains exactly the registered patch, and inspect the patched DEX before creating a release.
 
 ## Remaining reverse-engineering item
 
-The available reference notes establish the native handler and extension names, but do not yet include the exact generated extension descriptor/field-number construction or a verified fingerprint for the playlist-header Comments command. Those must be recovered from the 9.42.52 DEX before implementing command synthesis. Guessing either would risk a no-op button or a broken playlist header.
+The native extension descriptor and payload field are now confirmed. The remaining blocker is a verified way to distinguish the playlist-header Comments command from other Litho button commands in the target APK, plus a verified playlist-ID capture hook that does not depend on Downloads. Until those are proven against the target DEX, wiring a replacement risks changing the wrong button or producing a command with stale/missing playlist context.
 
 ## Release policy
 
