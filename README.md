@@ -2,34 +2,30 @@
 
 A standalone Morphe patch project for YouTube Music.
 
-## Feature
+## Planned feature
 
-Adds the native **Find in playlist** action to the playlist header by replacing the Comments button when enabled.
+Replace the playlist header's **Comments** button with YouTube Music's native **Find in playlist** action when enabled.
 
-### Settings
+### Planned setting
 
 - **Enable Search from the Playlist screen**
 - Description: **This will remove the comments button.**
 - Default: **Off**
 
-When disabled, the original Comments button remains unchanged. When enabled, the button should invoke YouTube Music's own playlist-scoped filtering/search action—not global search and not a custom search screen. The existing overflow-menu action must remain untouched.
+When disabled, the original Comments button must remain unchanged. When enabled, the replacement must invoke YouTube Music's playlist-scoped filtering action, not global search or a custom search screen. The existing overflow-menu action must remain untouched.
 
 ## Compatibility
 
-- YouTube Music **9.50.51** is the development target.
-- The target is currently marked experimental until the exact app build has been compiled against and the native action verified.
+- Development target: YouTube Music **9.50.51** (experimental).
+- Exact APK-level compatibility and runtime behavior have not yet been verified.
 
 ## Development status
 
-**In development.**
+**Not yet functional.**
 
-The repository is initialized from the official Morphe patches template and is being converted into a dedicated YouTube Music patch project. The native playlist-filter browse request has been identified in Morphe's YouTube Music fingerprint catalogue as `FEplaylist_filter_search`. The remaining work is to connect that native request to the playlist-header action and preserve the original Comments behavior behind the setting.
+The repository currently has a successful template build and a generated Morphe bundle, but the generated `patches-list.json` contains an empty `patches` array. The bundle is therefore a project scaffold, not an installable feature patch. Do not install or rely on release v1.0.0 for the requested behavior.
 
-No installable patch bundle or Morphe Manager source is published yet. A release will only be announced after a successful build, generated Manager metadata, and bundle validation.
-
-## Add to Morphe Manager
-
-The source link will be enabled once a distributable patch bundle and source metadata have been generated.
+The native playlist-filter browse ID `FEplaylist_filter_search` has been identified in Morphe's Android Auto implementation. The remaining work is to identify the playlist-header Comments tile's serialized action and safely replace its click command while retaining the playlist ID and original layout.
 
 ## Build
 
