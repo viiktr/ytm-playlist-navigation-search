@@ -16,19 +16,20 @@ When disabled, the original Comments button must remain unchanged. When enabled,
 
 ## Compatibility
 
-- Development target: YouTube Music **9.50.51** (experimental).
-- Exact APK-level compatibility and runtime behavior have not yet been verified.
+- This research branch uses YouTube Music **9.42.52** as the available reference target, as requested.
+- This is not a compatibility claim for 9.50.51.
+- The main branch retains the original experimental 9.50.51 target.
 
 ## Development status
 
-**Not yet functional.**
+**Not yet functional. Do not install this branch as a patch.**
 
-The repository currently has a successful template build and a generated Morphe bundle, but the generated `patches-list.json` contains an empty `patches` array. The bundle is therefore a project scaffold, not an installable feature patch. Do not install or rely on release v1.0.0 for the requested behavior.
+Release v1.0.0 is a template scaffold: its generated Morphe patch catalogue contains an empty `patches` array. It does not contain the requested feature.
 
-The native route is now better understood from a decompilation of YouTube Music 9.42.52 (reference only, not the 9.50.51 target): the playlist-filter action is an `aotp` protobuf extension on the `ajwo` command. The app's `gez.h(ajwo, affd)` handler reads the playlist ID from that extension, creates `PlaylistFilterSearchInputFragment` (`ilc`), passes the ID as `playlist_id`, and opens the fragment. The fragment then uses playlist-scoped filtering through `FEplaylist_filter_search`.
+The native route is better understood from the 9.42.52 decompilation notes: the playlist-filter action is an `aotp` protobuf extension on the `ajwo` command. YTM's `gez.h(ajwo, affd)` handler reads the playlist ID from that extension, creates `PlaylistFilterSearchInputFragment` (`ilc`), passes the ID as `playlist_id`, and opens the fragment. The fragment uses playlist-scoped filtering through `FEplaylist_filter_search`.
 
-The native browse ID `FEplaylist_filter_search` is confirmed, but the Android Auto bridge alone is **not** a complete implementation. In YouTube Music 9.42.52's decompiled `PlaylistFilterSearchDataService`, the browse request also carries playlist-filter form data: the playlist ID and the identifiers of the playlist videos to be searched. Morphe's `patch_requestBrowse` bridge only sets a browse ID and sends the request; it does not populate that form data or open the filter-input fragment. It therefore cannot safely replace the `aotp` command path by itself.
+Morphe's `LithoButtonCommandFingerprint` is a promising interception point for preserving the header button layout. Morphe's `PlaylistPageFilter` already parses playlist IDs from page headers, but its capture is gated by Downloads' flyout-menu override; this feature needs an independent capture path. Morphe also has a `PhoneBrowseRequestCallsFingerprint` and phone-browse bridge, but a bare browse request is not a replacement for the native input fragment and its `aotp` command.
 
-The confirmed native UI route remains the `aotp` protobuf extension on the `ajwo` command: the app's `gez.h(ajwo, affd)` handler reads the playlist ID, creates `PlaylistFilterSearchInputFragment` (`ilc`), passes the ID as `playlist_id`, and opens the fragment. The fragment then uses playlist-scoped filtering through `FEplaylist_filter_search`. This is based on 9.42.52 reference code, not verified 9.50.51 code.
+The exact Comments command fingerprint and generated protobuf extension construction still need to be recovered from the 9.42.52 DEX before feature code can be implemented safely. The full technical findings and implementation sequence are in [docs/REFERENCE-IMPLEMENTATION-9.42.52.md](docs/REFERENCE-IMPLEMENTATION-9.42.52.md).
 
-Morphe also exposes a promising interception point for preserving the existing header button's layout: `LithoButtonCommandFingerprint` identifies a command executor used when a Litho button is tapped. The remaining work is to identify the Music-specific playlist-header Comments command and its 9.50.51 fingerprint, then connect it to the native browse-client bridge. `PlaylistPageFilter` already recognizes playlist page headers and can capture a page playlist ID, but its current page capture is gated by Downloads' flyout-menu override. The new patch must provide its own reliable page-ID capture and must not alter player action buttons.
+Do not publish a release until the source contains a real registered patch, the generated catalogue is non-empty, the build succeeds, and the patched DEX confirms the intended hook and default-Off behavior.
