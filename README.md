@@ -25,7 +25,7 @@ When disabled, the original Comments button must remain unchanged. When enabled,
 
 The repository currently has a successful template build and a generated Morphe bundle, but the generated `patches-list.json` contains an empty `patches` array. The bundle is therefore a project scaffold, not an installable feature patch. Do not install or rely on release v1.0.0 for the requested behavior.
 
-The native playlist-filter browse ID `FEplaylist_filter_search` has been identified in Morphe's Android Auto implementation. The remaining work is to identify the playlist-header Comments tile's serialized action and safely replace its click command while retaining the playlist ID and original layout.
+The native route is now better understood from a decompilation of YouTube Music 9.42.52 (reference only, not the 9.50.51 target): the playlist-filter action is an `aotp` extension on the `ajwo` command, handled by the app's `gez.h(...)` route. That handler creates the native `PlaylistFilterSearchInputFragment` (`ilc`) with the `playlist_id` argument. The fragment uses the playlist's own item identifiers and `FEplaylist_filter_search` for filtering. This confirms the native screen and dispatch path; it does not yet prove the 9.50.51 obfuscated method mapping or the playlist-header Comments tile's serialized command. Those two points must be verified before an installable patch is published.
 
 ## Build
 
