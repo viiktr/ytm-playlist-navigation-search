@@ -21,7 +21,7 @@ When disabled, the original Comments button remains unchanged. When enabled, the
 
 ## Development status
 
-<badge>In development</badge>
+**In development.**
 
 The repository is initialized from the official Morphe patches template and is being converted into a dedicated YouTube Music patch project. The native playlist-filter browse request has been identified in Morphe's YouTube Music fingerprint catalogue as `FEplaylist_filter_search`. The remaining work is to connect that native request to the playlist-header action and preserve the original Comments behavior behind the setting.
 
