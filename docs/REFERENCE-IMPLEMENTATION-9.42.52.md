@@ -56,3 +56,15 @@ The native extension descriptor and payload field are now confirmed. The remaini
 ## Release policy
 
 This branch is research work. Do not publish it as a working patch until the feature source exists, the Morphe patch catalogue is non-empty, the build succeeds, and the patched DEX checks confirm the intended hook and default-Off behavior.
+
+
+## Additional upstream Morphe findings (checked 2026-12-14)
+
+The current upstream Morphe source provides two more relevant references:
+
+- `patches/src/main/kotlin/app/morphe/patches/music/misc/androidauto/Fingerprints.kt` defines `PhoneBrowseRequestCallsFingerprint`. It specifically matches a phone browse request sequence containing `FEplaylist_filter_search`, followed by setting the browse ID, initializing the request, and sending it. This independently confirms that YTM has a native phone-side playlist-filter browse path. It is not, by itself, the UI-opening action: the native `aotp` command handler remains the route that creates the input fragment.
+- `patches/src/main/kotlin/app/morphe/patches/music/interaction/playlisttracktap/Fingerprints.kt` defines `CommandResolverFingerprint`, the generic resolver for commands dispatched after a tap, plus `WatchEndpointCommandBuilderFingerprint`. These are useful command-dispatch references, but they do not identify the playlist-header Comments button's command and must not be treated as that fingerprint.
+
+A separate upstream YouTube (not YouTube Music) `PlaylistSearchPatch` adds a new playlist search menu item and uses a custom dialog/request/results sheet. That implementation is deliberately **not** suitable for this request: it adds a second button and custom search UI, while the requested behavior replaces the existing YTM Comments action and opens YTM's native filter fragment.
+
+The integration boundary is therefore clearer, but the blocker remains: we still need the exact 9.42.52 Comments button command and a page-ID capture hook independent of Downloads. No runnable feature patch or catalogue entry has been added.
