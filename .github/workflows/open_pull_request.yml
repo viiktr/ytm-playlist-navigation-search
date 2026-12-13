@@ -44,6 +44,6 @@ jobs:
             --title 'chore: Merge branch `dev` to `main`' \
             --body "When dev (pre-release) is ready, then merge this pull request to create a new stable release." \
             || {
-              echo "::error::Pull request creation failed. Ensure 'Allow GitHub Actions to create and approve pull requests' is enabled in the repo Settings > Actions > General > Workflow permissions"
-              exit 1
+              echo "::warning::Automatic PR creation is disabled by repository Actions permissions. The dev branch remains available; create the PR manually or enable the repository permission."
+              exit 0
             }
