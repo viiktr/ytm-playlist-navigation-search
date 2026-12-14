@@ -4,7 +4,6 @@ import android.content.Context;
 import android.content.SharedPreferences;
 import android.content.res.ColorStateList;
 import android.content.res.Resources;
-import android.graphics.drawable.Drawable;
 import android.os.Handler;
 import android.os.Looper;
 import android.util.Log;
@@ -263,12 +262,8 @@ public final class PlaylistSearchSettings {
                     return;
                 }
                 ColorStateList tint = image.getImageTintList();
-                Drawable oldDrawable = image.getDrawable();
                 image.setImageResource(SEARCH_ICON);
                 if (tint != null) image.setImageTintList(tint);
-                else if (oldDrawable != null && oldDrawable.getTintList() != null) {
-                    image.setImageTintList(oldDrawable.getTintList());
-                }
             } catch (Throwable error) {
                 Log.w(TAG, "Could not set the Search icon", error);
             }
