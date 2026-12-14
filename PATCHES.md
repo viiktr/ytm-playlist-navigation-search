@@ -1,6 +1,6 @@
 # Patches
 
-> Generated from `patches-list.json` — **v1.1.0-dev.1** (`dev`) · **1 patch** across **1 app** · back to [README](README.md)
+> Generated from `patches-list.json` — **v1.1.0-dev.2** (`dev`) · **1 patch** across **1 app** · back to [README](README.md)
 
 ---
 
@@ -10,6 +10,6 @@
 
 | Patch | Details |
 |---|---|
-| **Playlist Navigation Search (experimental)** | Experimental bootstrap for playlist-scoped search in the playlist header. This build registers the patch but does not yet replace the Comments button. |
+| **Playlist Navigation Search (experimental)** | Experimental playlist-scoped search for the playlist header. UI integration is not implemented yet. |
 
 ---
