@@ -16,7 +16,7 @@ private const val ADD_ON_PREFERENCES = "morphe_addon_prefs.xml"
 
 val playlistNavigationSearchPatch = patch(
     name = "Playlist Navigation Search (experimental)",
-    description = "Adds a Playlist Navigation Search entry under Morphe Appearance. Search behavior is not implemented yet.",
+    description = "Adds an Enable playlist navigation search switch under Morphe Appearance. The playlist UI hook is still under development.",
 ) {
     compatibleWith(Constants.COMPATIBILITY_YOUTUBE_MUSIC)
 
@@ -26,10 +26,11 @@ val playlistNavigationSearchPatch = patch(
                 <PreferenceScreen
                     android:key="playlist_navigation_search_screen"
                     android:title="Playlist navigation search">
-                    <Preference
-                        android:key="playlist_navigation_search_status"
-                        android:title="Experimental feature"
-                        android:summary="The Appearance entry is installed. Replacing the playlist Comments button with native playlist search is still under development." />
+                    <app.morphe.extension.shared.settings.preference.BooleanSettingPreference
+                        android:key="playlist_navigation_search_enabled"
+                        android:title="Enable playlist navigation search"
+                        android:summaryOn="Playlist search integration enabled"
+                        android:summaryOff="Playlist search integration disabled" />
                 </PreferenceScreen>
             </screen>
         """.trimIndent()
