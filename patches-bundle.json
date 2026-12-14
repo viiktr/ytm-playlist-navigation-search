@@ -1,7 +1,7 @@
 {
-  "created_at": "2026-12-14T21:52:22",
-  "description": "## [1.1.0](https://github.com/viiktr/ytm-playlist-navigation-search/compare/v1.0.0...v1.1.0) (2026-12-14)\n\n### ✨ New Features\n\n* publish Playlist Navigation Search for YTM 9.50.51 ([a760ed1](https://github.com/viiktr/ytm-playlist-navigation-search/commit/a760ed1f2b0e681855c971dba0150a8e2ff567b3))",
-  "download_url": "https://github.com/viiktr/ytm-playlist-navigation-search/releases/download/v1.1.0/patches-1.1.0.mpp",
+  "created_at": "2026-12-14T22:03:47",
+  "description": "## [1.1.1](https://github.com/viiktr/ytm-playlist-navigation-search/compare/v1.1.0...v1.1.1) (2026-12-14)\n\n### 🐛 Bug Fixes\n\n* correct playlist header verifier register ([d33a994](https://github.com/viiktr/ytm-playlist-navigation-search/commit/d33a994ee9b202e16a329e4ff0cdf183b3431a62))",
+  "download_url": "https://github.com/viiktr/ytm-playlist-navigation-search/releases/download/v1.1.1/patches-1.1.1.mpp",
   "signature_download_url": "",
-  "version": "1.1.0"
+  "version": "1.1.1"
 }
