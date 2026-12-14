@@ -1,3 +1,9 @@
+## [1.1.1](https://github.com/viiktr/ytm-playlist-navigation-search/compare/v1.1.0...v1.1.1) (2026-12-14)
+
+### 🐛 Bug Fixes
+
+* correct playlist header verifier register ([d33a994](https://github.com/viiktr/ytm-playlist-navigation-search/commit/d33a994ee9b202e16a329e4ff0cdf183b3431a62))
+
 ## [1.1.0](https://github.com/viiktr/ytm-playlist-navigation-search/compare/v1.0.0...v1.1.0) (2026-12-14)
 
 ### ✨ New Features
