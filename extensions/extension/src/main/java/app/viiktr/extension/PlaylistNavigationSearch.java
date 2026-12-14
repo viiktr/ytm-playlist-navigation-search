@@ -17,9 +17,9 @@ import java.util.regex.Pattern;
 /**
  * Runtime half of the playlist-navigation-search patch.
  *
- * The button remains a native YTM toolbar item. Its primary command is replaced
- * with the app's own PlaylistFilterSearchEndpoint command, so the existing
- * command dispatcher opens the stock PlaylistFilterSearchInputFragment.
+ * Adds a second native YTM toolbar item by cloning the existing playlist
+ * Comments action model and changing only the clone's icon and command.
+ * The original toolbar actions remain intact.
  */
 public final class PlaylistNavigationSearch {
     private static final String TAG = "PlaylistNavigationSearch";
@@ -77,7 +77,7 @@ public final class PlaylistNavigationSearch {
             invoke(preference, "setKey", new Class<?>[]{String.class}, SETTING_KEY);
             invoke(preference, "setTitle", new Class<?>[]{CharSequence.class}, "Find in playlist");
             invoke(preference, "setSummary", new Class<?>[]{CharSequence.class},
-                    "Replace the playlist header Comments action with native playlist search.");
+                    "Add a separate Search button beside the existing playlist header actions.");
             invoke(preference, "setDefaultValue", new Class<?>[]{Object.class}, Boolean.FALSE);
             invoke(preference, "setPersistent", new Class<?>[]{boolean.class}, true);
             invoke(preference, "setOrder", new Class<?>[]{int.class}, 10000);
