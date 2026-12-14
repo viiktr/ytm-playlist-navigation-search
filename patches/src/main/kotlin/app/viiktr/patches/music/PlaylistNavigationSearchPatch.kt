@@ -1,9 +1,8 @@
 /*
- * Experimental playlist navigation search for YouTube Music 9.50.51.
+ * Experimental playlist-header search for YouTube Music 9.50.51.
  *
- * The add-on preference is registered by the bundled extension. The native
- * playlist-filter screen is the intended search implementation; the playlist
- * header entry point is being wired separately.
+ * Replaces the playlist header Share action with the native playlist-filter
+ * search route. The Appearance preference controls the replacement.
  */
 
 package app.viiktr.patches.music
@@ -25,13 +24,29 @@ private object ApplicationOnCreateFingerprint : Fingerprint(
     strings = listOf("activity"),
 )
 
+/** The playlist page header model supplies the native browse/playlist ID. */
+private object PlaylistHeaderActionsFingerprint : Fingerprint(
+    definingClass = "Lhjj;",
+    name = "a",
+    returnType = "Ljava/util/List;",
+    parameters = listOf("Lhck;"),
+)
+
+/** Binds a server-provided playlist-header action to its native click command. */
+private object PlaylistHeaderButtonBindingFingerprint : Fingerprint(
+    definingClass = "Ljcf;",
+    name = "f",
+    returnType = "V",
+    parameters = listOf("Ladyy;", "Lakdq;"),
+)
+
 private val playlistSearchExtension = patch {
     extendWith("extensions/playlist-navigation-search.mpe")
 }
 
 val playlistNavigationSearchPatch = patch(
-    name = "Playlist Navigation Search (experimental)",
-    description = "Registers the Appearance switch and prepares native playlist-filter search integration.",
+    name = "Playlist Header Search (experimental)",
+    description = "Replaces the playlist header Share button with native playlist search.",
 ) {
     compatibleWith(Constants.COMPATIBILITY_YOUTUBE_MUSIC)
     dependsOn(playlistSearchExtension)
@@ -44,9 +59,9 @@ val playlistNavigationSearchPatch = patch(
                     android:title="Playlist navigation search">
                     <app.morphe.extension.shared.settings.preference.BooleanSettingPreference
                         android:key="playlist_navigation_search_enabled"
-                        android:title="Enable playlist navigation search"
-                        android:summaryOn="Playlist search integration enabled"
-                        android:summaryOff="Playlist search integration disabled" />
+                        android:title="Replace playlist Share with Search"
+                        android:summaryOn="The playlist header Search button opens native playlist search"
+                        android:summaryOff="The original Share button is restored" />
                 </PreferenceScreen>
             </screen>
         """.trimIndent()
@@ -67,6 +82,16 @@ val playlistNavigationSearchPatch = patch(
         ApplicationOnCreateFingerprint.matchAll(1..1).single().method.addInstruction(
             0,
             "invoke-static/range {p0 .. p0}, $EXTENSION->initialize(Landroid/content/Context;)V",
+        )
+
+        PlaylistHeaderActionsFingerprint.matchAll(1..1).single().method.addInstruction(
+            0,
+            "invoke-static/range {p0 .. p0}, $EXTENSION->capturePlaylistHeader(Ljava/lang/Object;)V",
+        )
+
+        PlaylistHeaderButtonBindingFingerprint.matchAll(1..1).single().method.addInstruction(
+            0,
+            "invoke-static/range {p0 .. p2}, $EXTENSION->beforePlaylistHeaderButtonBind(Ljava/lang/Object;Ljava/lang/Object;Ljava/lang/Object;)V",
         )
     }
 }
