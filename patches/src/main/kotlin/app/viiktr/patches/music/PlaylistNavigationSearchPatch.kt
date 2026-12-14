@@ -1,24 +1,40 @@
 /*
- * Experimental playlist navigation search bootstrap for YouTube Music 9.50.51.
+ * Experimental playlist navigation search for YouTube Music 9.50.51.
  *
- * The standalone bundle declares its Morphe settings through the supported
- * morphe_addon_prefs.xml add-on protocol. Morphe's built-in settings patch
- * merges this declaration into the Appearance screen.
+ * The add-on preference is registered by the bundled extension. The native
+ * playlist-filter screen is the intended search implementation; the playlist
+ * header entry point is being wired separately.
  */
 
 package app.viiktr.patches.music
 
+import app.morphe.patcher.Fingerprint
+import app.morphe.patcher.extensions.InstructionExtensions.addInstruction
 import app.morphe.patcher.patch.patch
 import app.morphe.patcher.patch.resourceFile
 import app.viiktr.patches.shared.Constants
 
 private const val ADD_ON_PREFERENCES = "morphe_addon_prefs.xml"
+private const val EXTENSION = "Lapp/viiktr/extension/PlaylistSearchSettings;"
+
+private object ApplicationOnCreateFingerprint : Fingerprint(
+    definingClass = "Lggj;",
+    name = "onCreate",
+    returnType = "V",
+    parameters = emptyList(),
+    strings = listOf("activity"),
+)
+
+private val playlistSearchExtension = patch {
+    extendWith("extensions/playlist-navigation-search.mpe")
+}
 
 val playlistNavigationSearchPatch = patch(
     name = "Playlist Navigation Search (experimental)",
-    description = "Adds an Enable playlist navigation search switch under Morphe Appearance. The playlist UI hook is still under development.",
+    description = "Registers the Appearance switch and prepares native playlist-filter search integration.",
 ) {
     compatibleWith(Constants.COMPATIBILITY_YOUTUBE_MUSIC)
+    dependsOn(playlistSearchExtension)
 
     execute {
         val declaration = """
@@ -46,6 +62,11 @@ val playlistNavigationSearchPatch = patch(
                 """<?xml version="1.0" encoding="utf-8"?>""" +
                     """<morphe-add-on-preferences xmlns:android="http://schemas.android.com/apk/res/android">$declaration</morphe-add-on-preferences>"""
             }
+        )
+
+        ApplicationOnCreateFingerprint.matchAll(1..1).single().method.addInstruction(
+            0,
+            "invoke-static/range {p0 .. p0}, $EXTENSION->initialize(Landroid/content/Context;)V",
         )
     }
 }
