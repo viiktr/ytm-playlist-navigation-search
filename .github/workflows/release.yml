@@ -41,6 +41,26 @@ jobs:
       # Research/feature branches are not release branches in .releaserc. They may
       # legitimately have an empty catalogue while implementation is in progress.
       # Keep the zero-patch guard on main/dev so an empty Manager bundle can never ship.
+      - name: Verify playlist search patch registration
+        run: |
+          node - <<'NODE'
+          const fs = require('fs');
+          const data = JSON.parse(fs.readFileSync('patches-list.json', 'utf8'));
+          const patch = data.patches.find(item => item.name === 'Playlist navigation search');
+          if (!patch) {
+            console.error('Playlist navigation search was not registered in patches-list.json.');
+            process.exit(1);
+          }
+          const music = (patch.compatiblePackages || []).find(item =>
+            item.packageName === 'com.google.android.apps.youtube.music'
+          );
+          if (!music || !(music.targets || []).some(target => target.version === '9.50.51')) {
+            console.error('The registered patch is missing YouTube Music 9.50.51 compatibility.');
+            process.exit(1);
+          }
+          console.log('Registered: ' + patch.name + ' for YouTube Music 9.50.51');
+          NODE
+
       - name: Validate release catalogue
         if: github.ref == 'refs/heads/main' || github.ref == 'refs/heads/dev'
         run: |
