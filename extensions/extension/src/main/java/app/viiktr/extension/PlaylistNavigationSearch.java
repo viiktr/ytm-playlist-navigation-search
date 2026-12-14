@@ -13,6 +13,8 @@ import java.lang.reflect.Field;
 import java.lang.reflect.Method;
 import java.nio.charset.StandardCharsets;
 import java.util.regex.Pattern;
+import java.util.ArrayList;
+import java.util.List;
 
 /**
  * Runtime half of the playlist-navigation-search patch.
@@ -24,8 +26,11 @@ import java.util.regex.Pattern;
 public final class PlaylistNavigationSearch {
     private static final String TAG = "PlaylistNavigationSearch";
     private static final String SETTING_KEY = "morphe_music_playlist_navigation_search";
+    private static final String HIDE_SHARE_SETTING_KEY = "morphe_music_playlist_navigation_search_hide_share";
     private static final int COMMENTS_ICON_TYPE = 243;
     private static final int SEARCH_ICON_TYPE = 60;
+    // YTM icon enum: SHARE(48). Confirmed in the decompiled enum baseline; target runtime remains to be verified.
+    private static final int SHARE_ICON_TYPE = 48;
     private static final int PLAYLIST_FILTER_SEARCH_EXTENSION = 1986;
 
     private static volatile WeakReference<Object> settingsFragment = new WeakReference<>(null);
@@ -86,7 +91,20 @@ public final class PlaylistNavigationSearch {
             Method addPreference = appearance.getClass().getMethod("addPreference", preferenceClass);
             addPreference.invoke(appearance, preference);
 
-            Log.i(TAG, "Added Find in playlist switch to Morphe Appearance.");
+            Object hideShareExisting = findPreference(root, HIDE_SHARE_SETTING_KEY);
+            if (hideShareExisting == null) {
+                Object hideSharePreference = constructor.newInstance(context);
+                invoke(hideSharePreference, "setKey", new Class<?>[]{String.class}, HIDE_SHARE_SETTING_KEY);
+                invoke(hideSharePreference, "setTitle", new Class<?>[]{CharSequence.class}, "Hide playlist Share button");
+                invoke(hideSharePreference, "setSummary", new Class<?>[]{CharSequence.class},
+                        "Hide Share from the playlist header so Search can take its place.");
+                invoke(hideSharePreference, "setDefaultValue", new Class<?>[]{Object.class}, Boolean.FALSE);
+                invoke(hideSharePreference, "setPersistent", new Class<?>[]{boolean.class}, true);
+                invoke(hideSharePreference, "setOrder", new Class<?>[]{int.class}, 10001);
+                addPreference.invoke(appearance, hideSharePreference);
+            }
+
+            Log.i(TAG, "Added playlist Search and Share visibility switches to Morphe Appearance.");
         } catch (Throwable error) {
             Log.e(TAG, "Could not add Find in playlist to Morphe Appearance.", error);
         }
@@ -111,6 +129,54 @@ public final class PlaylistNavigationSearch {
             Log.w(TAG, "Could not read the playlist BrowseEndpoint.", error);
         }
         currentPlaylistId = playlistId;
+    }
+
+    /**
+     * Filters only the playlist Share action from the native toolbar model list.
+     * Returning a copy avoids mutating a server-owned or immutable response list.
+     */
+    public static List<?> filterShareButtonList(Object presenter, List<?> buttons) {
+        if (buttons == null || buttons.isEmpty() || currentPlaylistId == null
+                || !isHideShareEnabled(presenter)) return buttons;
+
+        try {
+            ArrayList<Object> filtered = new ArrayList<>(buttons.size());
+            boolean removed = false;
+            for (Object button : buttons) {
+                boolean isShare = false;
+                try {
+                    Object icon = readField(button, "m");
+                    isShare = icon != null && readIntField(icon, "b") == SHARE_ICON_TYPE;
+                } catch (Throwable ignored) {
+                    // Unknown button models are preserved.
+                }
+                if (isShare) {
+                    removed = true;
+                } else {
+                    filtered.add(button);
+                }
+            }
+            if (removed) {
+                Log.i(TAG, "Hidden the playlist Share action; Search remains in the header.");
+                return filtered;
+            }
+        } catch (Throwable error) {
+            Log.e(TAG, "Could not filter the playlist Share action; preserving original toolbar list.", error);
+        }
+        return buttons;
+    }
+
+    private static boolean isHideShareEnabled(Object presenter) {
+        try {
+            Object activity = readField(presenter, "a");
+            if (!(activity instanceof Context)) return false;
+            Class<?> manager = Class.forName("androidx.preference.PreferenceManager");
+            Method getPreferences = manager.getMethod("getDefaultSharedPreferences", Context.class);
+            SharedPreferences preferences = (SharedPreferences) getPreferences.invoke(null, activity);
+            return preferences.getBoolean(HIDE_SHARE_SETTING_KEY, false);
+        } catch (Throwable error) {
+            return false;
+        }
     }
 
     /**
