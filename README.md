@@ -1,33 +1,46 @@
-# YouTube Music Playlist Navigation Search
+# YouTube Music Playlist Header Search
 
-A standalone Morphe patch project for YouTube Music.
+A Morphe patch project targeting YouTube Music **9.50.51**.
 
-## Planned feature
+## Intended behavior
 
-Replace the playlist header's **Comments** button with YouTube Music's native **Find in playlist** action when enabled.
+Add a separate magnifying-glass **Find in playlist** button beside the existing playlist header actions.
 
-### Planned setting
+- The new button opens YouTube Music's native playlist-filter-search route.
+- The existing Comments, Share, Download, Edit and overflow actions remain unchanged.
+- The existing three-dot menu Search action remains available as a second entry point.
+- The Appearance preference controls whether the additional button is shown.
+- The action is created through YouTube Music's own toolbar renderer and command dispatcher.
 
-- **Enable Search from the Playlist screen**
-- Description: **This will remove the comments button.**
-- Default: **Off**
+## Target APK
 
-When disabled, the original Comments button must remain unchanged. When enabled, the replacement must invoke YouTube Music's playlist-scoped filtering action, not global search or a custom search screen. The existing overflow-menu action and player controls must remain untouched.
+- YouTube Music: **9.50.51**
+- Version code: **95051240**
+- ABI: **arm64-v8a**
+- SHA-256: `63d6a062fdc9913d36f2459b3adb47e6af75fa8f31c9531d03ca0c7ec161c7b5`
 
-## Target compatibility
+## Target-version research
 
-- YouTube Music **9.50.51** (version code **95051240**, arm64-v8a).
-- The uploaded target APK's SHA-256 matches the audit recorded in `docs/YTM-9.50.51-TOOLBAR-DEX-AUDIT.md`.
-- Compatibility metadata is marked experimental.
+The exact target APK contains the playlist toolbar population and per-item binding methods:
 
-## Development status
+- `Lhjj.c(Menu, List, boolean)` populates the toolbar.
+- `Lhjj.b(Menu, Lakdq, Optional, int, int)` creates and binds an individual action.
+- `Lakdq` is the server-rendered toolbar action model.
+- The native playlist-filter route is handled by the app's `PlaylistFilterSearchEndpoint` command.
+- The native fragment is `PlaylistFilterSearchInputFragment`, using the `FEplaylist_filter_search` route.
 
-**Not yet functional. Do not install this branch as a feature patch.**
+## Additive implementation
 
-The repository currently has no registered feature patch implementation. Its generated Morphe patch catalogue is empty (`patches-list.json` contains `"patches": []`), so the existing v1.0.0 MPP is only a template scaffold and cannot provide playlist search.
+When the existing playlist Comments toolbar item is bound, the extension:
 
-The 9.50.51 APK contains the native playlist-filter route and its fragment. The playlist toolbar population method and a candidate Comments icon discriminator have also been identified. However, the exact YTM 9.50.51 command-execution path and a verified way to construct/dispatch the native playlist-filter command with the current playlist ID are not yet established. Those are required before the requested button can be safely replaced.
+1. Clones its immutable action model rather than mutating the original.
+2. Replaces the clone's primary command with a native playlist-filter-search command carrying the current playlist ID.
+3. Changes the clone's icon to the Search glyph.
+4. Passes the clone through the same `Lhjj.b(...)` native toolbar binder.
+5. Leaves the original Comments item and all other toolbar/overflow items untouched.
 
-The current research branch updates the app compatibility target to 9.50.51 and records the DEX findings. That compatibility update is not a feature implementation and does not create a usable MPP.
+The recursive binder call is guarded by the icon discriminator: the synthetic Search item is not treated as another Comments item.
 
-Do not publish a release until a real Morphe patch is registered, the generated catalogue contains it, the build succeeds, and the patched DEX confirms the intended playlist-header-only hook and default-Off behavior.
+## Status
+
+This is an experimental implementation branch. The CI build must pass and the resulting MPP must be tested on YouTube Music 9.50.51 before the feature can be called working. Runtime assumptions around the target action proto, generated command fields and menu ordering still require validation on-device.
