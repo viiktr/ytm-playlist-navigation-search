@@ -2,6 +2,8 @@ package app.viiktr.extension;
 
 import android.content.Context;
 import android.content.SharedPreferences;
+import android.os.Handler;
+import android.os.Looper;
 import android.util.Log;
 
 import java.io.ByteArrayOutputStream;
@@ -36,8 +38,18 @@ public final class PlaylistNavigationSearch {
         settingsFragment = new WeakReference<>(fragment);
     }
 
-    /** Adds a persistent switch to Morphe's Appearance preference screen. */
+    /** Defers insertion until all onCreatePreferences hooks have finished. */
     public static void addAppearancePreference() {
+        new Handler(Looper.getMainLooper()).post(new Runnable() {
+            @Override
+            public void run() {
+                addAppearancePreferenceNow();
+            }
+        });
+    }
+
+    /** Adds a persistent switch to Morphe's Appearance preference screen. */
+    private static void addAppearancePreferenceNow() {
         Object fragment = settingsFragment.get();
         if (fragment == null) return;
 
