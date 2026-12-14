@@ -86,7 +86,7 @@ val playlistNavigationSearchPatch = patch(
 
         PlaylistHeaderActionsFingerprint.matchAll(1..1).single().method.addInstruction(
             0,
-            "invoke-static/range {p1 .. p1}, $EXTENSION->capturePlaylistHeader(Ljava/lang/Object;)V",
+            "invoke-static/range {p0 .. p0}, $EXTENSION->capturePlaylistHeader(Ljava/lang/Object;)V",
         )
 
         PlaylistHeaderButtonBindingFingerprint.matchAll(1..1).single().method.addInstruction(
