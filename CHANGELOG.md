@@ -1,3 +1,9 @@
+## [1.1.2](https://github.com/viiktr/ytm-playlist-navigation-search/compare/v1.1.1...v1.1.2) (2026-12-14)
+
+### 🐛 Bug Fixes
+
+* improve playlist header Share detection ([47fbb05](https://github.com/viiktr/ytm-playlist-navigation-search/commit/47fbb054857cd220599fcc1a3897405b0e5a0ec1))
+
 ## [1.1.1](https://github.com/viiktr/ytm-playlist-navigation-search/compare/v1.1.0...v1.1.1) (2026-12-14)
 
 ### 🐛 Bug Fixes
