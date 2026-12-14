@@ -45,9 +45,18 @@ final class PlaylistSearchRuntime {
         if (fallback.contains(key)) return fallback;
 
         // AndroidX PreferenceManager's conventional default preference file.
-        SharedPreferences defaults = androidx.preference.PreferenceManager
-                .getDefaultSharedPreferences(context);
-        return defaults.contains(key) ? defaults : fallback;
+        try {
+            Class<?> manager = Class.forName("androidx.preference.PreferenceManager");
+            Object value = manager.getMethod("getDefaultSharedPreferences", Context.class)
+                    .invoke(null, context);
+            if (value instanceof SharedPreferences) {
+                SharedPreferences defaults = (SharedPreferences) value;
+                if (defaults.contains(key)) return defaults;
+            }
+        } catch (Throwable ignored) {
+            // PreferenceManager is optional in the target application.
+        }
+        return fallback;
     }
 
     /**
