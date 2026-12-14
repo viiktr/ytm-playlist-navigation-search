@@ -48,14 +48,14 @@ jobs:
         if: steps.release.outputs.new_release_published != 'true'
         run: |
           mkdir -p dist
-          PATCH_JAR="$(find . -type f -name '*.jar' -not -path '*/.gradle/*' -not -path '*/build/tmp/*' | head -n 1)"
-          if [ -z "$PATCH_JAR" ]; then
-            echo "::error::Gradle produced no patch JAR."
-            find . -path '*/build/libs/*' -type f -print
+          PATCH_MPP="$(find patches/build/libs -maxdepth 1 -type f -name 'patches-*.mpp' | sort | tail -n 1)"
+          if [ -z "$PATCH_MPP" ]; then
+            echo "::error::Gradle produced no Morphe .mpp bundle in patches/build/libs."
+            find patches/build -type f -print
             exit 1
           fi
-          echo "Packaging $PATCH_JAR"
-          cp "$PATCH_JAR" dist/playlist-navigation-search-experimental.mpp
+          echo "Packaging $PATCH_MPP"
+          cp "$PATCH_MPP" dist/playlist-navigation-search-experimental.mpp
           unzip -t dist/playlist-navigation-search-experimental.mpp
 
       - name: Upload experimental MPP
