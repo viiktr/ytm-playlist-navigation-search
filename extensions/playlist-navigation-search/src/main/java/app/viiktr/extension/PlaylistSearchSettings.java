@@ -6,22 +6,18 @@ import android.os.Handler;
 import android.os.Looper;
 import android.util.Log;
 
-import java.lang.reflect.Constructor;
-import java.lang.reflect.Method;
-
 /** Runtime bridge between the Morphe switch and the playlist UI hook. */
 public final class PlaylistSearchSettings {
     private static final String TAG = "PlaylistNavigationSearch";
     private static final String MORPHE_PREFERENCES = "morphe_prefs";
     private static final String KEY = "playlist_navigation_search_enabled";
     private static volatile Context app;
-    private static volatile Object enabledSetting;
-    private static volatile Method settingGet;
+    private static volatile SharedPreferences preferences;
 
     private static final SharedPreferences.OnSharedPreferenceChangeListener LISTENER =
-            (preferences, key) -> {
+            (prefs, key) -> {
                 if (KEY.equals(key)) {
-                    Log.d(TAG, "Playlist navigation search setting changed");
+                    Log.d(TAG, "Playlist navigation search enabled=" + prefs.getBoolean(KEY, false));
                 }
             };
 
@@ -33,31 +29,18 @@ public final class PlaylistSearchSettings {
         app = context.getApplicationContext();
         new Handler(Looper.getMainLooper()).post(() -> {
             try {
-                ClassLoader loader = PlaylistSearchSettings.class.getClassLoader();
-                Class.forName("app.morphe.extension.shared.settings.Setting", false, loader);
-                Class<?> type = Class.forName(
-                        "app.morphe.extension.shared.settings.BooleanSetting", true, loader);
-                Constructor<?> constructor = type.getDeclaredConstructor(String.class, boolean.class);
-                constructor.setAccessible(true);
-                enabledSetting = constructor.newInstance(KEY, false);
-                settingGet = type.getMethod("get");
-                app.getSharedPreferences(MORPHE_PREFERENCES, Context.MODE_PRIVATE)
-                        .registerOnSharedPreferenceChangeListener(LISTENER);
-            } catch (ReflectiveOperationException | LinkageError | RuntimeException error) {
-                Log.i(TAG, "Morphe settings unavailable; playlist search remains disabled", error);
+                preferences = app.getSharedPreferences(MORPHE_PREFERENCES, Context.MODE_PRIVATE);
+                preferences.registerOnSharedPreferenceChangeListener(LISTENER);
+                Log.d(TAG, "Morphe preference bridge initialized");
+            } catch (RuntimeException error) {
+                Log.w(TAG, "Could not initialize Morphe preference bridge", error);
             }
         });
     }
 
+    /** Reads the exact key used by BooleanSettingPreference in morphe_addon_prefs.xml. */
     public static boolean isEnabled() {
-        Object setting = enabledSetting;
-        Method getter = settingGet;
-        if (setting == null || getter == null) return false;
-        try {
-            return Boolean.TRUE.equals(getter.invoke(setting));
-        } catch (ReflectiveOperationException | RuntimeException error) {
-            Log.w(TAG, "Could not read playlist search preference", error);
-            return false;
-        }
+        SharedPreferences prefs = preferences;
+        return prefs != null && prefs.getBoolean(KEY, false);
     }
 }
