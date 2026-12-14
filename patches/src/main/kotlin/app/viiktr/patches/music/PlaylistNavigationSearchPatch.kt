@@ -46,6 +46,21 @@ private val playlistHeaderButtonFingerprint = Fingerprint(
     )
 )
 
+/*
+ * Lhjj.c(Menu, List, boolean) renders the server-provided playlist toolbar list.
+ * Filtering here keeps the Share action out before any menu items are created.
+ */
+private val playlistHeaderButtonListFingerprint = Fingerprint(
+    definingClass = "Lhjj;",
+    name = "c",
+    returnType = "V",
+    parameters = listOf(
+        "Landroid/view/Menu;",
+        "Ljava/util/List;",
+        "Z"
+    )
+)
+
 @Suppress("unused")
 val playlistNavigationSearchPatch = patch(
     name = "Playlist navigation search",
@@ -81,8 +96,20 @@ val playlistNavigationSearchPatch = patch(
         )
 
         /*
-         * When the Comments action is rendered, add a second Search action
-         * through the same native renderer. The original action is preserved.
+         * Optionally remove only the Share action from the playlist header list.
+         * The extension returns a copied list and preserves every other action.
+         */
+        playlistHeaderButtonListFingerprint.method.addInstruction(
+            0,
+            """
+                invoke-static { p0, p2 }, $EXTENSION_CLASS->filterShareButtonList(Ljava/lang/Object;Ljava/util/List;)Ljava/util/List;
+                move-result-object p2
+            """.trimIndent()
+        )
+
+        /*
+         * Add a separate Search action beside Comments through the native renderer.
+         * The original Comments action and every other button remain unchanged.
          */
         playlistHeaderButtonFingerprint.method.addInstruction(
             0,
