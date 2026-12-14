@@ -34,7 +34,7 @@ jobs:
       - name: Install dependencies
         run: npm install
 
-      # Every branch must compile. Only release branches must contain a publishable patch.
+      # Every branch must compile and register the feature patch. Release branches must contain a non-empty catalogue.
       - name: Build Morphe patches
         run: ./gradlew :patches:buildAndroid :patches:generatePatchesList --no-daemon
 
@@ -60,6 +60,14 @@ jobs:
           }
           console.log('Registered: ' + patch.name + ' for YouTube Music 9.50.51');
           NODE
+
+      - name: Upload test MPP
+        uses: actions/upload-artifact@v4
+        with:
+          name: playlist-navigation-search-mpp
+          path: patches/build/libs/patches-*.mpp
+          if-no-files-found: error
+          retention-days: 7
 
       - name: Validate release catalogue
         if: github.ref == 'refs/heads/main' || github.ref == 'refs/heads/dev'
