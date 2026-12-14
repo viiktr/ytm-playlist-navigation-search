@@ -114,6 +114,77 @@ public final class PlaylistNavigationSearch {
     }
 
     /**
+     * Adds a second native toolbar item immediately alongside the existing
+     * Comments item. The original Comments model is never modified.
+     *
+     * The clone is passed back through Lhjj.b(...), so YouTube Music creates
+     * the view and its normal native command-dispatch listener.
+     */
+    public static void addSearchButtonBesideComments(
+            Object presenter, Object menu, Object button, Object optional, int group, int order) {
+        if (presenter == null || menu == null || button == null || !isEnabled(presenter)) return;
+
+        try {
+            Object icon = readField(button, "m");
+            if (icon == null || readIntField(icon, "b") != COMMENTS_ICON_TYPE) return;
+
+            String playlistId = currentPlaylistId;
+            if (playlistId == null || playlistId.isEmpty()) {
+                Log.w(TAG, "Search toolbar item skipped: playlist ID is unavailable");
+                return;
+            }
+
+            Object searchCommand = buildPlaylistSearchCommand(playlistId);
+            Object builder = invoke(button, "toBuilder");
+            invoke(builder, "copyOnWrite");
+            Object mutableButton = readField(builder, "instance");
+
+            Field commandField = findFieldByType(mutableButton, Class.forName("Laknd"));
+            writeField(mutableButton, commandField.getName(), searchCommand);
+            replaceIconField(mutableButton);
+            try { replaceLabelField(mutableButton, "u"); } catch (Throwable ignored) {}
+            try { replaceNestedLabelField(mutableButton, "v"); } catch (Throwable ignored) {}
+
+            Object searchButton = invoke(builder, "build");
+            Method binder = findToolbarBinder(presenter, menu, button, optional);
+            binder.invoke(presenter, menu, searchButton, optional, group, order);
+            Log.i(TAG, "Added native Find in playlist button beside Comments for current playlist");
+        } catch (Throwable error) {
+            Log.e(TAG, "Could not add the separate playlist Search toolbar item; original controls remain unchanged", error);
+        }
+    }
+
+    private static Field findFieldByType(Object target, Class<?> expectedType) throws Exception {
+        for (Class<?> type = target.getClass(); type != null; type = type.getSuperclass()) {
+            for (Field field : type.getDeclaredFields()) {
+                if (java.lang.reflect.Modifier.isStatic(field.getModifiers())) continue;
+                if (expectedType.isAssignableFrom(field.getType())) {
+                    field.setAccessible(true);
+                    return field;
+                }
+            }
+        }
+        throw new NoSuchFieldException("No " + expectedType.getName() + " field in " + target.getClass().getName());
+    }
+
+    private static Method findToolbarBinder(Object presenter, Object menu, Object button, Object optional)
+            throws Exception {
+        for (Class<?> type = presenter.getClass(); type != null; type = type.getSuperclass()) {
+            for (Method method : type.getDeclaredMethods()) {
+                Class<?>[] parameters = method.getParameterTypes();
+                if (!method.getName().equals("b") || parameters.length != 5) continue;
+                if (!android.view.Menu.class.isAssignableFrom(parameters[0])) continue;
+                if (!parameters[1].isAssignableFrom(button.getClass())) continue;
+                if (optional != null && !parameters[2].isAssignableFrom(optional.getClass())) continue;
+                if (parameters[3] != Integer.TYPE || parameters[4] != Integer.TYPE) continue;
+                method.setAccessible(true);
+                return method;
+            }
+        }
+        throw new NoSuchMethodException("Lhjj.b(Menu, Lakdq, Optional, int, int)");
+    }
+
+    /**
      * Replaces only the primary command of the Comments server button. The
      * original proto is cloned; no shared page response object is mutated.
      */
@@ -167,10 +238,10 @@ public final class PlaylistNavigationSearch {
          * Current YTM 9.50.51 DEX:
          * Laplu.b is the generated PlaylistFilterSearchEndpoint extension
          * on Laknd, with extension field number 1986.
-         * Laplu.c is the endpoint's playlist_id string (protobuf field 1).
+         * Laplu.c is the endpoint's playlist_id string (protobuf field 2).
          */
         ByteArrayOutputStream endpoint = new ByteArrayOutputStream();
-        writeVarint(endpoint, 10); // field 1, wire type 2
+        writeVarint(endpoint, 18); // field 2, wire type 2
         byte[] id = playlistId.getBytes(StandardCharsets.UTF_8);
         writeVarint(endpoint, id.length);
         endpoint.write(id);
