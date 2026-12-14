@@ -8,15 +8,8 @@ import app.viiktr.patches.shared.Constants.COMPATIBILITY_YOUTUBE_MUSIC
 private const val EXTENSION_CLASS =
     "Lapp/viiktr/extension/PlaylistNavigationSearch;"
 
-private const val SETTINGS_HEADERS_FRAGMENT =
-    "Lcom/google/android/apps/youtube/music/settings/fragment/SettingsHeadersFragment;"
-
-private val settingsHeadersOnCreatePreferencesFingerprint = Fingerprint(
-    definingClass = SETTINGS_HEADERS_FRAGMENT,
-    name = "onCreatePreferences",
-    returnType = "V",
-    parameters = listOf("Landroid/os/Bundle;", "Ljava/lang/String;")
-)
+private const val SETTING_KEY = "morphe_music_playlist_navigation_search"
+private const val HIDE_SHARE_SETTING_KEY = "morphe_music_playlist_navigation_search_hide_share"
 
 /*
  * Lhjj.a(Lhck;) obtains the server button list for the current page.
@@ -71,19 +64,28 @@ val playlistNavigationSearchPatch = patch(
 
     execute {
         /*
-         * Add the switch to Morphe's Appearance screen after its preferences
-         * have been created. Capture p0 before onCreatePreferences reassigns it.
+         * Register this through Morphe's supported add-on settings API.
+         * The previous runtime attempt incorrectly searched the settings
+         * headers fragment for a nested Appearance screen that is not there.
          */
-        settingsHeadersOnCreatePreferencesFingerprint.method.apply {
-            val returnIndex = implementation!!.instructions.size - 1
-            addInstruction(
-                returnIndex,
-                "invoke-static {}, $EXTENSION_CLASS->addAppearancePreference()V"
-            )
-            addInstruction(
-                0,
-                "invoke-static { p0 }, $EXTENSION_CLASS->captureSettingsFragment(Ljava/lang/Object;)V"
-            )
+        registerMusicAddonScreen(
+            targetScreenKey = "morphe_appearance_screen",
+            screenKey = "morphe_music_playlist_navigation_search_screen",
+            title = "Playlist navigation search",
+            summary = "Control the native playlist Search and Share header actions."
+        ) {
+            appendMusicCategory("morphe_music_playlist_navigation_search_category", "Playlist header") {
+                appendMusicSwitch(
+                    key = SETTING_KEY,
+                    title = "Show Find in playlist button",
+                    summary = "Add a separate Search button beside the existing playlist header actions."
+                )
+                appendMusicSwitch(
+                    key = HIDE_SHARE_SETTING_KEY,
+                    title = "Hide playlist Share button",
+                    summary = "Hide Share from the playlist header so Search can take its place."
+                )
+            }
         }
 
         /*
