@@ -71,3 +71,22 @@ This makes the old-build candidate chain substantially more concrete:
 `server ajnf renderer -> jbm interaction -> vxe.c(command, map) -> registered command handler`.
 
 However, `COMMENT(243)` and the `vxe.c` call are observations from the 9.42.52 decompilation, not yet bytecode-verified in 9.50.51. The 9.50.51 APK must be checked for the corresponding renderer field, interaction binder, dispatcher method, and enum value before using these names or signatures in patch code.
+
+
+## Exact 9.50.51 DEX confirmation (APK recovered from the Library)
+
+Target APK: YouTube Music 9.50.51, version code 95051240, arm64-v8a.
+SHA-256: `63d6a062fdc9913d36f2459b3adb47e6af75fa8f31c9531d03ca0c7ec161c7b5`.
+
+The exact target DEX confirms the toolbar and native route sides:
+
+- `Lhjj;->c(Landroid/view/Menu;Ljava/util/List;Z)V` is the playlist/page toolbar population method. It checks the supplied list, clears the menu when required, and iterates the server-provided actions.
+- `Lhjj;->a(Lhck;)Ljava/util/List;` builds the list of action models from the page header data.
+- `Lhjj;->b(Landroid/view/Menu;Lakdq;Lj$/util/Optional;II)V` creates each toolbar item and binds it to the native interaction layer.
+- `Lhjk;->a()Landroid/view/View;` inflates and binds the individual top-bar action view; its model is `Lakdq`.
+- The native playlist-filter route handler is `Lhjg;->g(Laknd;Lafuw;)V`. Its body checks the command for the `playlistFilterSearchEndpoint` extension, reads the playlist ID, constructs a native navigation request, and hands it to the app's navigation service.
+- The target also contains `PlaylistFilterSearchInputFragment`, the `FEplaylist_filter_search` browse route, and the `get_playlist_filter_search_metadata` request.
+
+This establishes that both the actual toolbar construction seam and the native search route handler exist in 9.50.51. It does **not** yet prove the Share action's stable discriminator or the safe way to invoke the route handler from a replacement click. The handler's `Laknd` command envelope and `Lafuw` context must be constructed/dispatched through the app's real command router; directly invoking the privacy-save action or guessing a fragment transaction is not acceptable.
+
+The next implementation step is to identify the Share action's field/discriminator in the `Lakdq` model, then connect a preference-gated replacement click to the native command router using the current page playlist ID. Until that is done, no testable Share-replacement MPP is claimed.
