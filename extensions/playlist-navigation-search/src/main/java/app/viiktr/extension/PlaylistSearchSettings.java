@@ -66,7 +66,7 @@ public final class PlaylistSearchSettings {
         app = context.getApplicationContext();
         new Handler(Looper.getMainLooper()).post(() -> {
             try {
-                preferences = app.getSharedPreferences(MORPHE_PREFERENCES, Context.MODE_PRIVATE);
+                preferences = PlaylistSearchRuntime.findPreferences(app, KEY, MORPHE_PREFERENCES);
                 preferences.registerOnSharedPreferenceChangeListener(LISTENER);
                 Log.i(TAG, "Morphe preference bridge initialized");
                 refreshBoundButtons();
@@ -111,7 +111,8 @@ public final class PlaylistSearchSettings {
             synchronized (BINDINGS) {
                 state = BINDINGS.get(binding);
                 if (state == null || state.model.get() != model) {
-                    if (!isShareButton(binding, metadata, model)) {
+                    if (!isShareButton(binding, metadata, model)
+                            && !PlaylistSearchRuntime.isShareAction(binding, metadata, model, app)) {
                         logUnmatchedButton(model, binding);
                         return;
                     }
