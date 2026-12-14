@@ -1,34 +1,48 @@
-# YouTube Music Playlist Navigation Search
+# YouTube Music Playlist Header Search
 
-A standalone Morphe patch project for YouTube Music.
+A Morphe patch project targeting YouTube Music **9.50.51**.
 
-## Planned feature
+## Intended behavior
 
-Replace the playlist header's **Comments** button with YouTube Music's native **Find in playlist** action when enabled.
+Replace only the playlist header's **Share** action with a magnifying-glass **Search** action.
 
-### Planned setting
+- The replacement uses YouTube Music's native playlist-filter-search route.
+- The existing Appearance preference controls the replacement.
+- When disabled, the original Share command and icon are restored.
+- Comments, Download, Edit, overflow actions, and player controls are not targeted.
+- The patch must not change playlist visibility or invoke the privacy-save action.
 
-- **Enable Search from the Playlist screen**
-- Description: **This will remove the comments button.**
-- Default: **Off**
+## Target APK
 
-When disabled, the original Comments button must remain unchanged. When enabled, the replacement must invoke YouTube Music's playlist-scoped filtering action, not global search or a custom search screen. The existing overflow-menu action must remain untouched.
+- YouTube Music: **9.50.51**
+- Version code: **95051240**
+- ABI: **arm64-v8a**
+- SHA-256: `63d6a062fdc9913d36f2459b3adb47e6af75fa8f31c9531d03ca0c7ec161c7b5`
 
-## Compatibility
+## 9.50.51 reverse-engineering findings
 
-- Development target: YouTube Music **9.50.51** (experimental).
-- Exact APK-level compatibility and runtime behavior have not yet been verified.
+The exact target APK contains:
+
+- Playlist header toolbar population in `Lhjj`.
+- Individual action binding in `Ljcf.f(Ladyy, Lakdq)`.
+- The primary tap command in the action model's `Lakdq.r` field. The native interaction listener dispatches this command.
+- Playlist header navigation data in `Lhck`; its `b()` method exposes the browse identifier.
+- Native playlist-filter route handler `Lhjg.g(Laknd, Lafuw)`.
+- Native route object `Lisc`, whose `playlistId` is passed to the navigation service.
+- Native endpoint extension `Laplu.b` on `Laknd`, extension number **1986**. Its payload contains the playlist ID in field **2**.
+- Native fragment `PlaylistFilterSearchInputFragment` and browse route `FEplaylist_filter_search`.
+
+The implementation substitutes the Share renderer's primary command before YouTube Music binds its own click listener. This keeps command dispatch inside YouTube Music rather than launching a separate screen or changing privacy directly.
 
 ## Development status
 
-**Not yet functional.**
+The `experiment/share-button-search-route` branch contains the first runtime implementation attempt:
 
-The repository currently has a successful template build and a generated Morphe bundle, but the generated `patches-list.json` contains an empty `patches` array. The bundle is therefore a project scaffold, not an installable feature patch. Do not install or rely on release v1.0.0 for the requested behavior.
+1. Capture the playlist browse ID from the native header model.
+2. Identify the Share renderer using its model/resource metadata.
+3. Build and verify the native playlist-filter-search command through YouTube Music's protobuf extension registry.
+4. Replace only the Share renderer's primary command while the Appearance switch is enabled.
+5. Restore the original command on switch-off and rebind active header actions.
+6. Apply a Search glyph to the existing action image view.
 
-The native route is now better understood from a decompilation of YouTube Music 9.42.52 (reference only, not the 9.50.51 target): the playlist-filter action is an `aotp` protobuf extension on the `ajwo` command. The app's `gez.h(ajwo, affd)` handler reads the playlist ID from that extension, creates `PlaylistFilterSearchInputFragment` (`ilc`), passes the ID as `playlist_id`, and opens the fragment. The fragment then uses playlist-scoped filtering through `FEplaylist_filter_search`.
-
-The native browse ID `FEplaylist_filter_search` is confirmed, but the Android Auto bridge alone is **not** a complete implementation. In YouTube Music 9.42.52's decompiled `PlaylistFilterSearchDataService`, the browse request also carries playlist-filter form data: the playlist ID and the identifiers of the playlist videos to be searched. Morphe's `patch_requestBrowse` bridge only sets a browse ID and sends the request; it does not populate that form data or open the filter-input fragment. It therefore cannot safely replace the `aotp` command path by itself.
-
-The confirmed native UI route remains the `aotp` protobuf extension on the `ajwo` command: the app's `gez.h(ajwo, affd)` handler reads the playlist ID, creates `PlaylistFilterSearchInputFragment` (`ilc`), passes the ID as `playlist_id`, and opens the fragment. The fragment then uses playlist-scoped filtering through `FEplaylist_filter_search`. This is based on 9.42.52 reference code, not verified 9.50.51 code.
-
-Morphe also exposes a promising interception point for preserving the existing header button's layout: `LithoButtonCommandFingerprint` identifies a command executor used when a Litho button is tapped. The remaining work is to identify the Music-specific playlist-header Comments command and its 9.50.51 fingerprint, then connect it to the native browse-client bridge. `PlaylistPageFilter` already recognizes playlist page headers and can capture a page playlist ID, but its current page capture is gated by Downloads' flyout-menu override. The new patch must provide its own reliable page-ID capture and must not alter player action buttons.
+**This is an experimental implementation, not yet device-verified.** The next CI build must pass the patch fingerprints and produce a non-empty Morphe patch catalogue before its MPP is suitable for installation. Runtime identification of the Share renderer and the native route must still be confirmed on-device.
