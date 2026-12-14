@@ -1,3 +1,9 @@
+## [1.1.0-dev.3](https://github.com/viiktr/ytm-playlist-navigation-search/compare/v1.1.0-dev.2...v1.1.0-dev.3) (2026-12-14)
+
+### ✨ New Features
+
+* declare playlist search entry under Appearance ([46c0fba](https://github.com/viiktr/ytm-playlist-navigation-search/commit/46c0fbaa7865523011aaec9f0fa7f5fda18aff6a))
+
 ## [1.1.0-dev.2](https://github.com/viiktr/ytm-playlist-navigation-search/compare/v1.1.0-dev.1...v1.1.0-dev.2) (2026-12-14)
 
 ### ✨ New Features
