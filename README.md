@@ -7,9 +7,10 @@ A Morphe patch project targeting YouTube Music **9.50.51**.
 Add a separate magnifying-glass **Find in playlist** button beside the existing playlist header actions.
 
 - The new button opens YouTube Music's native playlist-filter-search route.
-- The existing Comments, Share, Download, Edit and overflow actions remain unchanged.
+- The existing Comments, Download, Edit and overflow actions remain unchanged.
 - The existing three-dot menu Search action remains available as a second entry point.
-- The Appearance preference controls whether the additional button is shown.
+- A separate Appearance switch can optionally hide Share from the playlist header, allowing Search to take its place and shift left.
+- Both Search visibility and Share visibility are independently controlled in Appearance.
 - The action is created through YouTube Music's own toolbar renderer and command dispatcher.
 
 ## Target APK
@@ -39,8 +40,10 @@ When the existing playlist Comments toolbar item is bound, the extension:
 4. Passes the clone through the same `Lhjj.b(...)` native toolbar binder.
 5. Leaves the original Comments item and all other toolbar/overflow items untouched.
 
+When **Hide playlist Share button** is enabled, the patch filters the Share icon from the playlist toolbar model list before native menu creation. The current discriminator is `SHARE(48)` from the decompiled enum baseline; it still needs confirmation against the exact 9.50.51 runtime.
+
 The recursive binder call is guarded by the icon discriminator: the synthetic Search item is not treated as another Comments item.
 
 ## Status
 
-This is an experimental implementation branch. The CI build must pass and the resulting MPP must be tested on YouTube Music 9.50.51 before the feature can be called working. Runtime assumptions around the target action proto, generated command fields and menu ordering still require validation on-device.
+This is an experimental implementation branch. CI compilation and patch registration are necessary but not sufficient: the Search command construction, native toolbar insertion, and Share icon discriminator must be validated on YouTube Music 9.50.51. The Share-removal switch is off by default. Do not enable it until the Search button is confirmed working.
