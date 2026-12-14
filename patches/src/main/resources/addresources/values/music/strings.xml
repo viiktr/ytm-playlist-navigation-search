@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="morphe_music_playlist_navigation_search_title">Playlist Navigation Search</string>
+    <string name="morphe_music_playlist_navigation_search_summary">Replace the playlist Comments button with playlist-only search. The toggle is not connected to the button yet.</string>
+</resources>
