@@ -254,12 +254,21 @@ public final class PlaylistNavigationSearch {
         byte[] serializedCommand = commandBytes.toByteArray();
 
         Class<?> registryClass = Class.forName("com.google.protobuf.ExtensionRegistryLite");
-        Constructor<?> registryConstructor = registryClass.getDeclaredConstructor();
-        registryConstructor.setAccessible(true);
-        Object registry = registryConstructor.newInstance();
+        Object registry = registryClass.getMethod("newInstance").invoke(null);
 
         Object extension = Class.forName("Laplu").getField("b").get(null);
-        Method addExtension = registryClass.getMethod("b", extension.getClass());
+        Method addExtension = null;
+        for (Method candidate : registryClass.getMethods()) {
+            if ((candidate.getName().equals("add") || candidate.getName().equals("b"))
+                    && candidate.getParameterTypes().length == 1
+                    && candidate.getParameterTypes()[0].isInstance(extension)) {
+                addExtension = candidate;
+                break;
+            }
+        }
+        if (addExtension == null) {
+            throw new NoSuchMethodException("ExtensionRegistryLite.add(extension)");
+        }
         addExtension.invoke(registry, extension);
 
         Class<?> commandClass = Class.forName("Laknd");
