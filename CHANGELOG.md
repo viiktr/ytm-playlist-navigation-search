@@ -1,3 +1,9 @@
+## [1.1.0](https://github.com/viiktr/ytm-playlist-navigation-search/compare/v1.0.0...v1.1.0) (2026-12-14)
+
+### ✨ New Features
+
+* publish Playlist Navigation Search for YTM 9.50.51 ([a760ed1](https://github.com/viiktr/ytm-playlist-navigation-search/commit/a760ed1f2b0e681855c971dba0150a8e2ff567b3))
+
 ## [1.1.0-dev.5](https://github.com/viiktr/ytm-playlist-navigation-search/compare/v1.1.0-dev.4...v1.1.0-dev.5) (2026-12-14)
 
 ### ✨ New Features
