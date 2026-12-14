@@ -41,6 +41,32 @@ jobs:
           ./gradlew :patches:buildAndroid :patches:generatePatchesList --no-daemon
           node -e "const fs=require('fs'); const data=JSON.parse(fs.readFileSync('patches-list.json','utf8')); if (!Array.isArray(data.patches) || data.patches.length === 0) { console.error('Refusing release: patches-list.json contains zero patches.'); process.exit(1); } console.log('Validated '+data.patches.length+' registered patch(es).');"
 
+      # Preserve a directly installable Morphe bundle on feature branches too.
+      # The release job below is restricted to main/dev, so without this artifact
+      # successful feature-branch builds would leave no testable package.
+      - name: Package experimental MPP
+        if: steps.release.outputs.new_release_published != 'true'
+        run: |
+          mkdir -p dist
+          PATCH_JAR="$(find . -type f -name '*.jar' -not -path '*/.gradle/*' -not -path '*/build/tmp/*' | head -n 1)"
+          if [ -z "$PATCH_JAR" ]; then
+            echo "::error::Gradle produced no patch JAR."
+            find . -path '*/build/libs/*' -type f -print
+            exit 1
+          fi
+          echo "Packaging $PATCH_JAR"
+          cp "$PATCH_JAR" dist/playlist-navigation-search-experimental.mpp
+          unzip -t dist/playlist-navigation-search-experimental.mpp
+
+      - name: Upload experimental MPP
+        if: steps.release.outputs.new_release_published != 'true'
+        uses: actions/upload-artifact@v4
+        with:
+          name: playlist-navigation-search-experimental-mpp
+          path: dist/playlist-navigation-search-experimental.mpp
+          if-no-files-found: error
+          retention-days: 30
+
       # Semantic release runs its own Gradle build command.
       # Only dev and main branch will generate a release as specified by .releaserc
       - name: Release
