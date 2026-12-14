@@ -25,6 +25,7 @@ public final class PlaylistNavigationSearch {
     private static final String TAG = "PlaylistNavigationSearch";
     private static final String SETTING_KEY = "morphe_music_playlist_navigation_search";
     private static final int COMMENTS_ICON_TYPE = 243;
+    private static final int SEARCH_ICON_TYPE = 60;
     private static final int PLAYLIST_FILTER_SEARCH_EXTENSION = 1986;
 
     private static volatile WeakReference<Object> settingsFragment = new WeakReference<>(null);
@@ -132,6 +133,7 @@ public final class PlaylistNavigationSearch {
             invoke(builder, "copyOnWrite");
             Object mutableButton = readField(builder, "instance");
             writeField(mutableButton, "q", searchCommand);
+            replaceIconField(mutableButton);
 
             // Update the button's accessibility label while preserving its style.
             replaceLabelField(mutableButton, "u");
@@ -198,6 +200,17 @@ public final class PlaylistNavigationSearch {
         mergeFrom.invoke(builder, serializedCommand, 0, serializedCommand.length, registry);
 
         return invoke(builder, "build");
+    }
+
+    private static void replaceIconField(Object mutableButton) throws Exception {
+        Object icon = readField(mutableButton, "m");
+        if (icon == null) return;
+
+        Object builder = invoke(icon, "toBuilder");
+        invoke(builder, "copyOnWrite");
+        Object mutableIcon = readField(builder, "instance");
+        writeField(mutableIcon, "b", SEARCH_ICON_TYPE);
+        writeField(mutableButton, "m", invoke(builder, "build"));
     }
 
     private static void replaceLabelField(Object mutableButton, String fieldName) throws Exception {
