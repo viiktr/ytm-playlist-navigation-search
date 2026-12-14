@@ -48,9 +48,15 @@ jobs:
         if: steps.release.outputs.new_release_published != 'true'
         run: |
           mkdir -p dist
-          set -- patches/build/libs/*.jar
-          test -f "$1"
-          cp "$1" dist/playlist-navigation-search-experimental.mpp
+          PATCH_JAR="$(find . -type f -name '*.jar' -not -path '*/.gradle/*' -not -path '*/build/tmp/*' | head -n 1)"
+          if [ -z "$PATCH_JAR" ]; then
+            echo "::error::Gradle produced no patch JAR."
+            find . -path '*/build/libs/*' -type f -print
+            exit 1
+          fi
+          echo "Packaging $PATCH_JAR"
+          cp "$PATCH_JAR" dist/playlist-navigation-search-experimental.mpp
+          unzip -t dist/playlist-navigation-search-experimental.mpp
 
       - name: Upload experimental MPP
         if: steps.release.outputs.new_release_published != 'true'
