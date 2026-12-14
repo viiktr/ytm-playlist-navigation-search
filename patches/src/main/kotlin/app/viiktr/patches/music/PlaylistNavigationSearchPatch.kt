@@ -3,9 +3,6 @@ package app.viiktr.patches.music
 import app.morphe.patcher.Fingerprint
 import app.morphe.patcher.extensions.InstructionExtensions.addInstruction
 import app.morphe.patcher.patch.patch
-import app.morphe.patcher.string
-import app.morphe.patches.all.misc.extension.ExtensionHook
-import app.morphe.patches.all.misc.extension.sharedExtensionPatch
 import app.viiktr.patches.shared.Constants.COMPATIBILITY_YOUTUBE_MUSIC
 
 private const val EXTENSION_CLASS =
@@ -13,33 +10,6 @@ private const val EXTENSION_CLASS =
 
 private const val SETTINGS_HEADERS_FRAGMENT =
     "Lcom/google/android/apps/youtube/music/settings/fragment/SettingsHeadersFragment;"
-
-private const val MUSIC_ACTIVITY =
-    "Lcom/google/android/apps/youtube/music/activities/MusicActivity;"
-
-/*
- * The app initialization hook loads the extension MPE. The activity hook is the
- * same stable main-activity lifecycle point used by Morphe's Music extension.
- */
-private val applicationInitFingerprint = Fingerprint(
-    name = "onCreate",
-    returnType = "V",
-    parameters = listOf(),
-    filters = listOf(string("activity"))
-)
-
-private val mainActivityOnCreateFingerprint = Fingerprint(
-    definingClass = MUSIC_ACTIVITY,
-    name = "onCreate",
-    returnType = "V",
-    parameters = listOf("Landroid/os/Bundle;")
-)
-
-private val playlistSearchExtensionPatch = sharedExtensionPatch(
-    listOf("extension"),
-    ExtensionHook(applicationInitFingerprint),
-    ExtensionHook(mainActivityOnCreateFingerprint)
-)
 
 private val settingsHeadersOnCreatePreferencesFingerprint = Fingerprint(
     definingClass = SETTINGS_HEADERS_FRAGMENT,
@@ -81,7 +51,7 @@ val playlistNavigationSearchPatch = patch(
     name = "Playlist navigation search",
     description = "Replaces the playlist header Comments action with native Find in playlist search."
 ) {
-    dependsOn(playlistSearchExtensionPatch)
+    extendWith("extensions/extension.mpe")
     compatibleWith(COMPATIBILITY_YOUTUBE_MUSIC)
 
     execute {
