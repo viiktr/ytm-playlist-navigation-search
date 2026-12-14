@@ -49,7 +49,7 @@ private val playlistHeaderButtonFingerprint = Fingerprint(
 @Suppress("unused")
 val playlistNavigationSearchPatch = patch(
     name = "Playlist navigation search",
-    description = "Replaces the playlist header Comments action with native Find in playlist search."
+    description = "Adds a separate native Find in playlist button beside the existing playlist header actions."
 ) {
     extendWith("extensions/extension.mpe")
     compatibleWith(COMPATIBILITY_YOUTUBE_MUSIC)
@@ -81,17 +81,12 @@ val playlistNavigationSearchPatch = patch(
         )
 
         /*
-         * Only the Comments icon discriminator is replaced. The helper returns
-         * the original Lakdq unchanged when the switch is off or no playlist ID
-         * is available, preserving the original Comments action.
+         * When the Comments action is rendered, add a second Search action
+         * through the same native renderer. The original action is preserved.
          */
         playlistHeaderButtonFingerprint.method.addInstruction(
             0,
-            """
-                invoke-static { p0, p2 }, $EXTENSION_CLASS->replaceCommentsButton(Ljava/lang/Object;Ljava/lang/Object;)Ljava/lang/Object;
-                move-result-object p2
-                check-cast p2, Lakdq;
-            """.trimIndent()
+            "invoke-static/range { p0 .. p5 }, $EXTENSION_CLASS->addSearchButtonBesideComments(Ljava/lang/Object;Ljava/lang/Object;Ljava/lang/Object;Ljava/lang/Object;II)V"
         )
     }
 }
