@@ -1,0 +1,280 @@
+package app.viiktr.extension;
+
+import android.content.Context;
+import android.content.SharedPreferences;
+import android.util.Log;
+
+import java.io.ByteArrayOutputStream;
+import java.lang.ref.WeakReference;
+import java.lang.reflect.Constructor;
+import java.lang.reflect.Field;
+import java.lang.reflect.Method;
+import java.nio.charset.StandardCharsets;
+import java.util.regex.Pattern;
+
+/**
+ * Runtime half of the playlist-navigation-search patch.
+ *
+ * The button remains a native YTM toolbar item. Its primary command is replaced
+ * with the app's own PlaylistFilterSearchEndpoint command, so the existing
+ * command dispatcher opens the stock PlaylistFilterSearchInputFragment.
+ */
+public final class PlaylistNavigationSearch {
+    private static final String TAG = "PlaylistNavigationSearch";
+    private static final String SETTING_KEY = "morphe_music_playlist_navigation_search";
+    private static final int COMMENTS_ICON_TYPE = 243;
+    private static final int PLAYLIST_FILTER_SEARCH_EXTENSION = 1986;
+
+    private static volatile WeakReference<Object> settingsFragment = new WeakReference<>(null);
+    private static volatile String currentPlaylistId;
+
+    private PlaylistNavigationSearch() {
+    }
+
+    /** Called before the Morphe settings fragment rewrites its peer register. */
+    public static void captureSettingsFragment(Object fragment) {
+        settingsFragment = new WeakReference<>(fragment);
+    }
+
+    /** Adds a persistent switch to Morphe's Appearance preference screen. */
+    public static void addAppearancePreference() {
+        Object fragment = settingsFragment.get();
+        if (fragment == null) return;
+
+        try {
+            Object root = invoke(fragment, "getPreferenceScreen");
+            if (root == null) return;
+
+            Object existing = findPreference(root, SETTING_KEY);
+            if (existing != null) return;
+
+            Object appearance = findPreference(root, "morphe_appearance_screen");
+            if (appearance == null) {
+                Log.w(TAG, "Morphe Appearance preference screen was not found; switch was not added.");
+                return;
+            }
+
+            Context context = (Context) invoke(fragment, "getContext");
+            if (context == null) return;
+
+            Class<?> switchClass = Class.forName("androidx.preference.SwitchPreferenceCompat");
+            Constructor<?> constructor = switchClass.getConstructor(Context.class);
+            Object preference = constructor.newInstance(context);
+
+            invoke(preference, "setKey", new Class<?>[]{String.class}, SETTING_KEY);
+            invoke(preference, "setTitle", new Class<?>[]{CharSequence.class}, "Find in playlist");
+            invoke(preference, "setSummary", new Class<?>[]{CharSequence.class},
+                    "Replace the playlist header Comments action with native playlist search.");
+            invoke(preference, "setDefaultValue", new Class<?>[]{Object.class}, Boolean.FALSE);
+            invoke(preference, "setPersistent", new Class<?>[]{boolean.class}, true);
+            invoke(preference, "setOrder", new Class<?>[]{int.class}, 10000);
+
+            Class<?> preferenceClass = Class.forName("androidx.preference.Preference");
+            Method addPreference = appearance.getClass().getMethod("addPreference", preferenceClass);
+            addPreference.invoke(appearance, preference);
+
+            Log.i(TAG, "Added Find in playlist switch to Morphe Appearance.");
+        } catch (Throwable error) {
+            Log.e(TAG, "Could not add Find in playlist to Morphe Appearance.", error);
+        }
+    }
+
+    /**
+     * Lhck.b() resolves the current page's BrowseEndpoint browse ID from its
+     * navigation command. Playlist browse IDs are commonly prefixed with VL.
+     */
+    public static void capturePlaylistId(Object pageModel) {
+        String playlistId = null;
+        try {
+            if (pageModel != null) {
+                Object value = invoke(pageModel, "b");
+                if (value instanceof String) {
+                    String browseId = (String) value;
+                    if (browseId.startsWith("VL")) browseId = browseId.substring(2);
+                    if (isPlaylistId(browseId)) playlistId = browseId;
+                }
+            }
+        } catch (Throwable error) {
+            Log.w(TAG, "Could not read the playlist BrowseEndpoint.", error);
+        }
+        currentPlaylistId = playlistId;
+    }
+
+    /**
+     * Replaces only the primary command of the Comments server button. The
+     * original proto is cloned; no shared page response object is mutated.
+     */
+    public static Object replaceCommentsButton(Object presenter, Object button) {
+        if (button == null || !isEnabled(presenter)) return button;
+
+        final String playlistId = currentPlaylistId;
+        if (playlistId == null) return button;
+
+        try {
+            Object icon = readField(button, "m");
+            if (icon == null || readIntField(icon, "b") != COMMENTS_ICON_TYPE) return button;
+
+            Object searchCommand = buildPlaylistSearchCommand(playlistId);
+
+            Object builder = invoke(button, "toBuilder");
+            invoke(builder, "copyOnWrite");
+            Object mutableButton = readField(builder, "instance");
+            writeField(mutableButton, "q", searchCommand);
+
+            // Update the button's accessibility label while preserving its style.
+            replaceLabelField(mutableButton, "u");
+            replaceNestedLabelField(mutableButton, "v");
+
+            Object replacement = invoke(builder, "build");
+            Log.i(TAG, "Replaced playlist Comments command with native search for " + playlistId);
+            return replacement;
+        } catch (Throwable error) {
+            Log.e(TAG, "Could not replace the playlist Comments command; keeping original action.", error);
+            return button;
+        }
+    }
+
+    private static boolean isEnabled(Object presenter) {
+        try {
+            Object activity = readField(presenter, "a");
+            if (!(activity instanceof Context)) return false;
+
+            Class<?> manager = Class.forName("androidx.preference.PreferenceManager");
+            Method getPreferences = manager.getMethod("getDefaultSharedPreferences", Context.class);
+            SharedPreferences preferences = (SharedPreferences) getPreferences.invoke(null, activity);
+            return preferences.getBoolean(SETTING_KEY, false);
+        } catch (Throwable error) {
+            return false;
+        }
+    }
+
+    private static Object buildPlaylistSearchCommand(String playlistId) throws Exception {
+        /*
+         * Current YTM 9.50.51 DEX:
+         * Laplu.b is the generated PlaylistFilterSearchEndpoint extension
+         * on Laknd, with extension field number 1986.
+         * Laplu.c is the endpoint's playlist_id string (protobuf field 1).
+         */
+        ByteArrayOutputStream endpoint = new ByteArrayOutputStream();
+        writeVarint(endpoint, 10); // field 1, wire type 2
+        byte[] id = playlistId.getBytes(StandardCharsets.UTF_8);
+        writeVarint(endpoint, id.length);
+        endpoint.write(id);
+
+        ByteArrayOutputStream commandBytes = new ByteArrayOutputStream();
+        writeVarint(commandBytes, (PLAYLIST_FILTER_SEARCH_EXTENSION << 3) | 2);
+        byte[] endpointBytes = endpoint.toByteArray();
+        writeVarint(commandBytes, endpointBytes.length);
+        commandBytes.write(endpointBytes);
+        byte[] serializedCommand = commandBytes.toByteArray();
+
+        Class<?> registryClass = Class.forName("com.google.protobuf.ExtensionRegistryLite");
+        Constructor<?> registryConstructor = registryClass.getDeclaredConstructor();
+        registryConstructor.setAccessible(true);
+        Object registry = registryConstructor.newInstance();
+
+        Object extension = Class.forName("Laplu").getField("b").get(null);
+        Method addExtension = registryClass.getMethod("b", extension.getClass());
+        addExtension.invoke(registry, extension);
+
+        Class<?> commandClass = Class.forName("Laknd");
+        Object defaultCommand = commandClass.getField("a").get(null);
+        Object builder = invoke(defaultCommand, "toBuilder");
+
+        Method mergeFrom = builder.getClass().getMethod(
+                "mergeFrom", byte[].class, int.class, int.class, registryClass);
+        mergeFrom.invoke(builder, serializedCommand, 0, serializedCommand.length, registry);
+
+        return invoke(builder, "build");
+    }
+
+    private static void replaceLabelField(Object mutableButton, String fieldName) throws Exception {
+        Object label = readField(mutableButton, fieldName);
+        if (label == null) return;
+
+        Object builder = invoke(label, "toBuilder");
+        invoke(builder, "copyOnWrite");
+        Object mutableLabel = readField(builder, "instance");
+        writeField(mutableLabel, "c", "Find in playlist");
+        writeField(mutableButton, fieldName, invoke(builder, "build"));
+    }
+
+    private static void replaceNestedLabelField(Object mutableButton, String fieldName) throws Exception {
+        Object wrapper = readField(mutableButton, fieldName);
+        if (wrapper == null) return;
+
+        Object wrapperBuilder = invoke(wrapper, "toBuilder");
+        invoke(wrapperBuilder, "copyOnWrite");
+        Object mutableWrapper = readField(wrapperBuilder, "instance");
+        Object label = readField(mutableWrapper, "c");
+        if (label != null) {
+            Object labelBuilder = invoke(label, "toBuilder");
+            invoke(labelBuilder, "copyOnWrite");
+            Object mutableLabel = readField(labelBuilder, "instance");
+            writeField(mutableLabel, "c", "Find in playlist");
+            writeField(mutableWrapper, "c", invoke(labelBuilder, "build"));
+        }
+        writeField(mutableButton, fieldName, invoke(wrapperBuilder, "build"));
+    }
+
+    private static boolean isPlaylistId(String value) {
+        if (value == null || value.length() < 10 || value.length() > 64) return false;
+        return value.startsWith("PL")
+                || value.startsWith("UU")
+                || value.startsWith("LL")
+                || value.startsWith("FL")
+                || value.startsWith("OLAK5uy_")
+                || value.startsWith("MPSP");
+    }
+
+    private static void writeVarint(ByteArrayOutputStream output, int value) {
+        while ((value & ~0x7f) != 0) {
+            output.write((value & 0x7f) | 0x80);
+            value >>>= 7;
+        }
+        output.write(value);
+    }
+
+    private static Object findPreference(Object group, String key) throws Exception {
+        Class<?> charSequence = CharSequence.class;
+        Method method = group.getClass().getMethod("findPreference", charSequence);
+        return method.invoke(group, key);
+    }
+
+    private static Object invoke(Object target, String method) throws Exception {
+        return target.getClass().getMethod(method).invoke(target);
+    }
+
+    private static Object invoke(Object target, String method, Class<?>[] types, Object... args) throws Exception {
+        return target.getClass().getMethod(method, types).invoke(target, args);
+    }
+
+    private static Object readField(Object target, String name) throws Exception {
+        Field field = findField(target.getClass(), name);
+        field.setAccessible(true);
+        return field.get(target);
+    }
+
+    private static int readIntField(Object target, String name) throws Exception {
+        Field field = findField(target.getClass(), name);
+        field.setAccessible(true);
+        return field.getInt(target);
+    }
+
+    private static void writeField(Object target, String name, Object value) throws Exception {
+        Field field = findField(target.getClass(), name);
+        field.setAccessible(true);
+        field.set(target, value);
+    }
+
+    private static Field findField(Class<?> type, String name) throws NoSuchFieldException {
+        for (Class<?> current = type; current != null; current = current.getSuperclass()) {
+            try {
+                return current.getDeclaredField(name);
+            } catch (NoSuchFieldException ignored) {
+                // Continue through the generated protobuf / builder superclass chain.
+            }
+        }
+        throw new NoSuchFieldException(type.getName() + "." + name);
+    }
+}
