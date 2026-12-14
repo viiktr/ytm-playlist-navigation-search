@@ -1,3 +1,9 @@
+## [1.1.0-dev.4](https://github.com/viiktr/ytm-playlist-navigation-search/compare/v1.1.0-dev.3...v1.1.0-dev.4) (2026-12-14)
+
+### ✨ New Features
+
+* show playlist navigation search switch in Appearance ([fdb0036](https://github.com/viiktr/ytm-playlist-navigation-search/commit/fdb003655276de8fffa371498c6715a47256a9dc))
+
 ## [1.1.0-dev.3](https://github.com/viiktr/ytm-playlist-navigation-search/compare/v1.1.0-dev.2...v1.1.0-dev.3) (2026-12-14)
 
 ### ✨ New Features

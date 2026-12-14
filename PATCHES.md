@@ -1,6 +1,6 @@
 # Patches
 
-> Generated from `patches-list.json` — **v1.1.0-dev.3** (`dev`) · **1 patch** across **1 app** · back to [README](README.md)
+> Generated from `patches-list.json` — **v1.1.0-dev.4** (`dev`) · **1 patch** across **1 app** · back to [README](README.md)
 
 ---
 
@@ -10,6 +10,6 @@
 
 | Patch | Details |
 |---|---|
-| **Playlist Navigation Search (experimental)** | Adds a Playlist Navigation Search entry under Morphe Appearance. Search behavior is not implemented yet. |
+| **Playlist Navigation Search (experimental)** | Adds an Enable playlist navigation search switch under Morphe Appearance. The playlist UI hook is still under development. |
 
 ---
