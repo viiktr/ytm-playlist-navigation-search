@@ -13,13 +13,6 @@ private const val ADD_ON_PREFERENCES = "morphe_addon_prefs.xml"
 private const val SETTING_KEY = "morphe_music_playlist_navigation_search"
 private const val HIDE_SHARE_SETTING_KEY = "morphe_music_playlist_navigation_search_hide_share"
 
-private val playlistPageModelFingerprint = Fingerprint(
-    definingClass = "Lhjj;",
-    name = "a",
-    returnType = "Ljava/util/List;",
-    parameters = listOf("Lhck;")
-)
-
 private val playlistHeaderButtonFingerprint = Fingerprint(
     definingClass = "Lhjj;",
     name = "b",
@@ -87,11 +80,6 @@ val playlistNavigationSearchPatch = patch(
                 """<?xml version="1.0" encoding="utf-8"?>""" +
                     """<morphe-add-on-preferences xmlns:android="http://schemas.android.com/apk/res/android">$declaration</morphe-add-on-preferences>"""
             }
-        )
-
-        playlistPageModelFingerprint.method.addInstruction(
-            0,
-            "invoke-static/range { p0 .. p0 }, $EXTENSION_CLASS->capturePlaylistId(Ljava/lang/Object;)V"
         )
 
         playlistHeaderButtonListFingerprint.method.addInstruction(
