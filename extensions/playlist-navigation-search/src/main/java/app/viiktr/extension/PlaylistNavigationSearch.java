@@ -113,27 +113,6 @@ public final class PlaylistNavigationSearch {
     }
 
     /**
-     * Lhck.b() resolves the current page's BrowseEndpoint browse ID from its
-     * navigation command. Playlist browse IDs are commonly prefixed with VL.
-     */
-    public static void capturePlaylistId(Object pageModel) {
-        String playlistId = null;
-        try {
-            if (pageModel != null) {
-                Object value = invoke(pageModel, "b");
-                if (value instanceof String) {
-                    String browseId = (String) value;
-                    if (browseId.startsWith("VL")) browseId = browseId.substring(2);
-                    if (isPlaylistId(browseId)) playlistId = browseId;
-                }
-            }
-        } catch (Throwable error) {
-            Log.w(TAG, "Could not read the playlist BrowseEndpoint.", error);
-        }
-        currentPlaylistId = playlistId;
-    }
-
-    /**
      * Filters only the playlist Share action from the native toolbar model list.
      * Returning a copy avoids mutating a server-owned or immutable response list.
      */
@@ -214,8 +193,8 @@ public final class PlaylistNavigationSearch {
             Object icon = readField(button, "m");
             if (icon == null || readIntField(icon, "b") != SHARE_ICON_TYPE) return;
 
+            currentPlaylistId = null;
             String playlistId = findPlaylistIdInAction(button);
-            if (playlistId == null || playlistId.isEmpty()) playlistId = currentPlaylistId;
             if (playlistId == null || playlistId.isEmpty()) {
                 Log.w(TAG, "Share action found, but no playlist ID was present in its native command model");
                 return;
