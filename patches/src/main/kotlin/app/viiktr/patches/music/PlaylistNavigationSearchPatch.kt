@@ -107,7 +107,7 @@ val playlistNavigationSearchPatch = patch(
         // the clone back through the same binder; the Search icon prevents recursion.
         playlistHeaderButtonFingerprint.method.addInstruction(
             0,
-            "invoke-static/range { p0 .. p5 }, $EXTENSION_CLASS->addSearchButtonBesideShare(Ljava/lang/Object;Landroid/view/Menu;Ljava/lang/Object;Lj$/util/Optional;II)V"
+            "invoke-static/range { p0 .. p5 }, $EXTENSION_CLASS->addSearchButtonBesideShare(Ljava/lang/Object;Landroid/view/Menu;Ljava/lang/Object;Ljava/lang/Object;II)V"
         )
 
     }
