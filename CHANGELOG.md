@@ -1,3 +1,9 @@
+## [1.3.2](https://github.com/viiktr/ytm-playlist-navigation-search/compare/v1.3.1...v1.3.2) (2026-12-15)
+
+### 🐛 Bug Fixes
+
+* force playlist search into visible action bar ([a427c72](https://github.com/viiktr/ytm-playlist-navigation-search/commit/a427c72e8f73136d797e714453f56de0bd14d99e))
+
 ## [1.3.1](https://github.com/viiktr/ytm-playlist-navigation-search/compare/v1.3.0...v1.3.1) (2026-12-15)
 
 ### 🐛 Bug Fixes
