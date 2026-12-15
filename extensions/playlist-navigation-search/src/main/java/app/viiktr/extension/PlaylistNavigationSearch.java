@@ -136,34 +136,66 @@ public final class PlaylistNavigationSearch {
      * Returning a copy avoids mutating a server-owned or immutable response list.
      */
     public static List<?> filterShareButtonList(Object presenter, List<?> buttons) {
-        if (buttons == null || buttons.isEmpty() || currentPlaylistId == null
-                || !isHideShareEnabled(presenter)) return buttons;
+        if (buttons == null || buttons.isEmpty()) return buttons;
 
-        try {
-            ArrayList<Object> filtered = new ArrayList<>(buttons.size());
-            boolean removed = false;
-            for (Object button : buttons) {
-                boolean isShare = false;
-                try {
-                    Object icon = readField(button, "m");
-                    isShare = icon != null && readIntField(icon, "b") == SHARE_ICON_TYPE;
-                } catch (Throwable ignored) {
-                    // Unknown button models are preserved.
-                }
-                if (isShare) {
-                    removed = true;
+        boolean hideShare = isHideShareEnabled(presenter);
+        ArrayList<Object> updated = new ArrayList<>(buttons.size() + 1);
+        boolean changed = false;
+        boolean searchAdded = false;
+
+        for (Object button : buttons) {
+            boolean isShare = false;
+            try {
+                Object icon = readField(button, "m");
+                isShare = icon != null && readIntField(icon, "b") == SHARE_ICON_TYPE;
+            } catch (Throwable ignored) {
+                // Preserve unknown toolbar actions.
+            }
+
+            if (isShare && !searchAdded && isEnabled(presenter)) {
+                String playlistId = currentPlaylistId;
+                if (playlistId != null && !playlistId.isEmpty()) {
+                    try {
+                        Object searchButton = cloneAsSearchButton(button, playlistId);
+                        if (searchButton != null) {
+                            updated.add(searchButton);
+                            searchAdded = true;
+                            changed = true;
+                            Log.i(TAG, "Added native Find in playlist action to toolbar action list");
+                        }
+                    } catch (Throwable error) {
+                        Log.e(TAG, "Could not clone Share action as native playlist Search", error);
+                    }
                 } else {
-                    filtered.add(button);
+                    Log.w(TAG, "Search action not added: current playlist ID was not captured");
                 }
             }
-            if (removed) {
-                Log.i(TAG, "Hidden the playlist Share action; Search remains in the header.");
-                return filtered;
+
+            if (isShare && hideShare) {
+                changed = true;
+                Log.i(TAG, "Removed playlist Share action from toolbar action list");
+            } else {
+                updated.add(button);
             }
-        } catch (Throwable error) {
-            Log.e(TAG, "Could not filter the playlist Share action; preserving original toolbar list.", error);
         }
+
+        if (changed) return updated;
         return buttons;
+    }
+
+    private static Object cloneAsSearchButton(Object sourceButton, String playlistId) throws Exception {
+        Object searchCommand = buildPlaylistSearchCommand(playlistId);
+        Object builder = invoke(sourceButton, "toBuilder");
+        invoke(builder, "copyOnWrite");
+        Object mutableButton = readField(builder, "instance");
+
+        Field commandField = findFieldByType(mutableButton, Class.forName("Laknd"));
+        writeField(mutableButton, commandField.getName(), searchCommand);
+        replaceIconField(mutableButton);
+        try { replaceLabelField(mutableButton, "u"); } catch (Throwable ignored) {}
+        try { replaceNestedLabelField(mutableButton, "v"); } catch (Throwable ignored) {}
+
+        return invoke(builder, "build");
     }
 
     private static boolean isHideShareEnabled(Object presenter) {
