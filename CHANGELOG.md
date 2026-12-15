@@ -1,3 +1,33 @@
+## [1.3.0](https://github.com/viiktr/ytm-playlist-navigation-search/compare/v1.2.2...v1.3.0) (2026-12-15)
+
+### ✨ New Features
+
+* add Appearance toggle labels ([69f7c48](https://github.com/viiktr/ytm-playlist-navigation-search/commit/69f7c48c7427512253634d5c6d96aabb709783b4))
+* add Morphe playlist search settings extension ([f7a8bcf](https://github.com/viiktr/ytm-playlist-navigation-search/commit/f7a8bcf934ee23f7c49c7a9434090d34064c28a8))
+* add Morphe playlist search settings extension ([e2e50ba](https://github.com/viiktr/ytm-playlist-navigation-search/commit/e2e50baf7659735943fb99c5d5bbba23062fc048))
+* add Morphe playlist search settings extension ([9285da9](https://github.com/viiktr/ytm-playlist-navigation-search/commit/9285da942ff0c7dd28e563e1f3bbb9eabd346ead))
+* add Morphe playlist search settings extension ([140ccc9](https://github.com/viiktr/ytm-playlist-navigation-search/commit/140ccc9f3555b6e7cc48367d66f64e0d600d979d))
+* add playlist search toggle to Appearance settings ([2b3f3b2](https://github.com/viiktr/ytm-playlist-navigation-search/commit/2b3f3b284123d9211611c382c51d7268e68ef183))
+* connect playlist search setting to extension runtime ([01e9ef9](https://github.com/viiktr/ytm-playlist-navigation-search/commit/01e9ef93c0df67351e6204e7e20d94052f488b06))
+* connect playlist search setting to extension runtime ([f29d074](https://github.com/viiktr/ytm-playlist-navigation-search/commit/f29d0743821095fb6c573eb3d517f38bb5cb4be6))
+* connect playlist search setting to extension runtime ([fe60001](https://github.com/viiktr/ytm-playlist-navigation-search/commit/fe6000117c249492906478c9d17865f3c22ce351))
+* declare playlist search entry under Appearance ([46c0fba](https://github.com/viiktr/ytm-playlist-navigation-search/commit/46c0fbaa7865523011aaec9f0fa7f5fda18aff6a))
+* publish playlist navigation search for YTM 9.50.51 ([02afddd](https://github.com/viiktr/ytm-playlist-navigation-search/commit/02afddd9d7fd57501ea27fdfb3bde3b52f4b0c36))
+* register experimental playlist search patch ([72b07e6](https://github.com/viiktr/ytm-playlist-navigation-search/commit/72b07e6168c74bcf73f9a1fbdcaa97cb6c86b609))
+* show playlist navigation search switch in Appearance ([fdb0036](https://github.com/viiktr/ytm-playlist-navigation-search/commit/fdb003655276de8fffa371498c6715a47256a9dc))
+
+### 🐛 Bug Fixes
+
+* avoid private Morphe Maven dependency for runtime setting registration ([ba4cc68](https://github.com/viiktr/ytm-playlist-navigation-search/commit/ba4cc687d861427838aa64e2601e7041085e426e))
+* avoid private Morphe Maven dependency for runtime setting registration ([e1423bf](https://github.com/viiktr/ytm-playlist-navigation-search/commit/e1423bf67927e73eec896cabaa35f93929fdbd28))
+* avoid private Morphe Maven dependency for runtime setting registration ([4dcc7ff](https://github.com/viiktr/ytm-playlist-navigation-search/commit/4dcc7ff5810ae1394b6669a4651be47bd33e1fdf))
+* avoid private Morphe Maven dependency for runtime setting registration ([e2c4fe1](https://github.com/viiktr/ytm-playlist-navigation-search/commit/e2c4fe19e09723a9f33632f2278fc979b64004e1))
+* match injected playlist toolbar hook descriptor ([370ba07](https://github.com/viiktr/ytm-playlist-navigation-search/commit/370ba072735b4355ed15fb4184e14f91d4a5d3d8))
+* publish corrected playlist toolbar hook to manager catalogue ([8dc33da](https://github.com/viiktr/ytm-playlist-navigation-search/commit/8dc33dac2d9e5552bec4cd8ea39d9fbad7b817fb))
+* remove unavailable internal settings dependencies ([5603dac](https://github.com/viiktr/ytm-playlist-navigation-search/commit/5603dac814063086e8426c1460fbcddd5bc30963))
+* resolve Morphe extension library repository ([6b60475](https://github.com/viiktr/ytm-playlist-navigation-search/commit/6b60475dd96e70dbda9d4b03d61427eaea7c6e66))
+* resolve toolbar context and Morphe add-on preferences ([2f06aa5](https://github.com/viiktr/ytm-playlist-navigation-search/commit/2f06aa580f5521a9ddcd4e666219caf6784efc6f))
+
 ## [1.3.0-dev.3](https://github.com/viiktr/ytm-playlist-navigation-search/compare/v1.3.0-dev.2...v1.3.0-dev.3) (2026-12-15)
 
 ### 🐛 Bug Fixes
