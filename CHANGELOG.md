@@ -1,3 +1,11 @@
+## [1.3.1-dev.1](https://github.com/viiktr/ytm-playlist-navigation-search/compare/v1.3.0...v1.3.1-dev.1) (2026-12-15)
+
+### 🐛 Bug Fixes
+
+* avoid stale playlist IDs and remove obsolete BrowseModel reader ([fccb78d](https://github.com/viiktr/ytm-playlist-navigation-search/commit/fccb78d4d2fb6cad9a8d5a611cd2a2f231071e25))
+* read playlist ID from native Share command model ([859f343](https://github.com/viiktr/ytm-playlist-navigation-search/commit/859f3433134f67c923f560060e68f332210c4f99))
+* remove incorrect BrowseModel playlist ID hook ([6128bc4](https://github.com/viiktr/ytm-playlist-navigation-search/commit/6128bc494e0b5e989d62e67c36319968f26fd77c))
+
 ## [1.3.0](https://github.com/viiktr/ytm-playlist-navigation-search/compare/v1.2.2...v1.3.0) (2026-12-15)
 
 ### ✨ New Features
