@@ -70,7 +70,7 @@ val playlistNavigationSearchPatch = patch(
         playlistHeaderButtonFingerprint.method.addInstruction(
             0,
             """
-                invoke-static { p0, p2 }, $EXTENSION_CLASS->replaceShareWithSearchButton(Ljava/lang/Object;Ljava/lang/Object;)Ljava/lang/Object;
+                invoke-static { p0, p1 }, $EXTENSION_CLASS->replaceShareWithSearchButton(Ljava/lang/Object;Ljava/lang/Object;)Ljava/lang/Object;
                 move-result-object p2
             """.trimIndent()
         )
