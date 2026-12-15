@@ -182,14 +182,17 @@ public final class PlaylistNavigationSearch {
     }
 
     private static boolean isHideShareEnabled(Object presenter) {
+        Context context = findContext(presenter);
+        if (context == null) {
+            Log.w(TAG, "Cannot resolve toolbar Context; keeping Share visible");
+            return false;
+        }
         try {
-            Object activity = readField(presenter, "a");
-            if (!(activity instanceof Context)) return false;
-            Class<?> manager = Class.forName("androidx.preference.PreferenceManager");
-            Method getPreferences = manager.getMethod("getDefaultSharedPreferences", Context.class);
-            SharedPreferences preferences = (SharedPreferences) getPreferences.invoke(null, activity);
+            SharedPreferences preferences = PlaylistSearchRuntime.findPreferences(
+                    context, HIDE_SHARE_SETTING_KEY, "morphe_addon_prefs");
             return preferences.getBoolean(HIDE_SHARE_SETTING_KEY, false);
         } catch (Throwable error) {
+            Log.w(TAG, "Could not read Hide Share preference; keeping Share visible", error);
             return false;
         }
     }
@@ -301,17 +304,57 @@ public final class PlaylistNavigationSearch {
     }
 
     private static boolean isEnabled(Object presenter) {
-        try {
-            Object activity = readField(presenter, "a");
-            if (!(activity instanceof Context)) return false;
-
-            Class<?> manager = Class.forName("androidx.preference.PreferenceManager");
-            Method getPreferences = manager.getMethod("getDefaultSharedPreferences", Context.class);
-            SharedPreferences preferences = (SharedPreferences) getPreferences.invoke(null, activity);
-            return preferences.getBoolean(SETTING_KEY, true);
-        } catch (Throwable error) {
-            return false;
+        Context context = findContext(presenter);
+        if (context == null) {
+            // Do not silently disable the feature merely because the obfuscated
+            // presenter does not expose its Context in field "a".
+            Log.w(TAG, "Cannot resolve toolbar Context; allowing Search hook to continue");
+            return true;
         }
+        try {
+            SharedPreferences preferences = PlaylistSearchRuntime.findPreferences(
+                    context, SETTING_KEY, "morphe_addon_prefs");
+            boolean enabled = preferences.getBoolean(SETTING_KEY, true);
+            Log.i(TAG, "Find in playlist preference enabled=" + enabled);
+            return enabled;
+        } catch (Throwable error) {
+            Log.w(TAG, "Could not read Find in playlist preference; using enabled default", error);
+            return true;
+        }
+    }
+
+    /** Resolves Context without assuming a particular obfuscated presenter field. */
+    private static Context findContext(Object target) {
+        if (target == null) return null;
+        if (target instanceof Context) return (Context) target;
+        if (target instanceof android.view.View) return ((android.view.View) target).getContext();
+
+        for (Class<?> type = target.getClass(); type != null; type = type.getSuperclass()) {
+            for (Field field : type.getDeclaredFields()) {
+                if (java.lang.reflect.Modifier.isStatic(field.getModifiers())) continue;
+                try {
+                    field.setAccessible(true);
+                    Object value = field.get(target);
+                    if (value instanceof Context) return (Context) value;
+                    if (value instanceof android.view.View) {
+                        return ((android.view.View) value).getContext();
+                    }
+                } catch (Throwable ignored) {
+                    // Continue through the presenter fields.
+                }
+            }
+        }
+
+        // Some YTM presenters retain their Activity through a small owner object.
+        try {
+            Object owner = invoke(target, "getActivity");
+            if (owner instanceof Context) return (Context) owner;
+        } catch (Throwable ignored) {}
+        try {
+            Object context = invoke(target, "getContext");
+            if (context instanceof Context) return (Context) context;
+        } catch (Throwable ignored) {}
+        return null;
     }
 
     private static Object buildPlaylistSearchCommand(String playlistId) throws Exception {
