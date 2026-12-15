@@ -139,48 +139,31 @@ public final class PlaylistNavigationSearch {
         if (buttons == null || buttons.isEmpty()) return buttons;
 
         boolean hideShare = isHideShareEnabled(presenter);
-        ArrayList<Object> updated = new ArrayList<>(buttons.size() + 1);
-        boolean changed = false;
-        boolean searchAdded = false;
+        Log.i(TAG, "Toolbar action-list hook reached; actions=" + buttons.size()
+                + ", playlistId=" + (currentPlaylistId == null ? "missing" : "captured")
+                + ", hideShare=" + hideShare);
 
+        if (!hideShare) return buttons;
+
+        ArrayList<Object> updated = new ArrayList<>(buttons.size());
+        boolean changed = false;
         for (Object button : buttons) {
             boolean isShare = false;
             try {
                 Object icon = readField(button, "m");
                 isShare = icon != null && readIntField(icon, "b") == SHARE_ICON_TYPE;
-            } catch (Throwable ignored) {
-                // Preserve unknown toolbar actions.
+            } catch (Throwable error) {
+                Log.w(TAG, "Could not inspect a toolbar action while filtering Share.", error);
             }
 
-            if (isShare && !searchAdded && isEnabled(presenter)) {
-                String playlistId = currentPlaylistId;
-                if (playlistId != null && !playlistId.isEmpty()) {
-                    try {
-                        Object searchButton = cloneAsSearchButton(button, playlistId);
-                        if (searchButton != null) {
-                            updated.add(searchButton);
-                            searchAdded = true;
-                            changed = true;
-                            Log.i(TAG, "Added native Find in playlist action to toolbar action list");
-                        }
-                    } catch (Throwable error) {
-                        Log.e(TAG, "Could not clone Share action as native playlist Search", error);
-                    }
-                } else {
-                    Log.w(TAG, "Search action not added: current playlist ID was not captured");
-                }
-            }
-
-            if (isShare && hideShare) {
+            if (isShare) {
                 changed = true;
-                Log.i(TAG, "Removed playlist Share action from toolbar action list");
+                Log.i(TAG, "Removed native playlist Share action.");
             } else {
                 updated.add(button);
             }
         }
-
-        if (changed) return updated;
-        return buttons;
+        return changed ? updated : buttons;
     }
 
     private static Object cloneAsSearchButton(Object sourceButton, String playlistId) throws Exception {
@@ -218,17 +201,17 @@ public final class PlaylistNavigationSearch {
      * The clone is passed back through Lhjj.b(...), so YouTube Music creates
      * the view and its normal native command-dispatch listener.
      */
-    public static void addSearchButtonBesideComments(
+    public static void addSearchButtonBesideShare(
             Object presenter, Object menu, Object button, Object optional, int group, int order) {
         if (presenter == null || menu == null || button == null || !isEnabled(presenter)) return;
 
         try {
             Object icon = readField(button, "m");
-            if (icon == null || readIntField(icon, "b") != COMMENTS_ICON_TYPE) return;
+            if (icon == null || readIntField(icon, "b") != SHARE_ICON_TYPE) return;
 
             String playlistId = currentPlaylistId;
             if (playlistId == null || playlistId.isEmpty()) {
-                Log.w(TAG, "Search toolbar item skipped: playlist ID is unavailable");
+                Log.w(TAG, "Toolbar Share action found, but Search skipped: playlist ID is unavailable");
                 return;
             }
 
@@ -246,9 +229,9 @@ public final class PlaylistNavigationSearch {
             Object searchButton = invoke(builder, "build");
             Method binder = findToolbarBinder(presenter, menu, button, optional);
             binder.invoke(presenter, menu, searchButton, optional, group, order);
-            Log.i(TAG, "Added native Find in playlist button beside Comments for current playlist");
+            Log.i(TAG, "Added native Find in playlist button before Share for playlist " + playlistId);
         } catch (Throwable error) {
-            Log.e(TAG, "Could not add the separate playlist Search toolbar item; original controls remain unchanged", error);
+            Log.e(TAG, "Could not clone Share into a separate playlist Search toolbar item; original controls remain unchanged", error);
         }
     }
 
