@@ -1,3 +1,9 @@
+## [1.3.0-dev.2](https://github.com/viiktr/ytm-playlist-navigation-search/compare/v1.3.0-dev.1...v1.3.0-dev.2) (2026-12-15)
+
+### 🐛 Bug Fixes
+
+* resolve toolbar context and Morphe add-on preferences ([2f06aa5](https://github.com/viiktr/ytm-playlist-navigation-search/commit/2f06aa580f5521a9ddcd4e666219caf6784efc6f))
+
 ## [1.3.0-dev.1](https://github.com/viiktr/ytm-playlist-navigation-search/compare/v1.2.2...v1.3.0-dev.1) (2026-12-15)
 
 ### ✨ New Features
