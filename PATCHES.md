@@ -13,3 +13,5 @@
 | **Playlist navigation search** | Adds a separate native Find in playlist button beside the existing playlist header actions. |
 
 ---
+
+<!-- Refresh release metadata for the merged action-bar visibility fix. -->
