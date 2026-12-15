@@ -205,7 +205,7 @@ public final class PlaylistNavigationSearch {
      * the view and its normal native command-dispatch listener.
      */
     public static void addSearchButtonBesideShare(
-            Object presenter, android.view.Menu menu, Object button, j$.util.Optional optional, int group, int order) {
+            Object presenter, android.view.Menu menu, Object button, Object optional, int group, int order) {
         if (presenter == null || menu == null || button == null || !isEnabled(presenter)) return;
 
         try {
