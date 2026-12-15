@@ -11,6 +11,8 @@ import java.lang.ref.WeakReference;
 import java.lang.reflect.Constructor;
 import java.lang.reflect.Field;
 import java.lang.reflect.Method;
+import java.lang.reflect.Array;
+import java.util.IdentityHashMap;
 import java.nio.charset.StandardCharsets;
 import java.util.regex.Pattern;
 import java.util.ArrayList;
@@ -172,8 +174,7 @@ public final class PlaylistNavigationSearch {
         invoke(builder, "copyOnWrite");
         Object mutableButton = readField(builder, "instance");
 
-        Field commandField = findFieldByType(mutableButton, Class.forName("Laknd"));
-        writeField(mutableButton, commandField.getName(), searchCommand);
+        writeField(mutableButton, "r", searchCommand);
         replaceIconField(mutableButton);
         try { replaceLabelField(mutableButton, "u"); } catch (Throwable ignored) {}
         try { replaceNestedLabelField(mutableButton, "v"); } catch (Throwable ignored) {}
@@ -213,19 +214,22 @@ public final class PlaylistNavigationSearch {
             Object icon = readField(button, "m");
             if (icon == null || readIntField(icon, "b") != SHARE_ICON_TYPE) return;
 
-            String playlistId = currentPlaylistId;
+            String playlistId = findPlaylistIdInAction(button);
+            if (playlistId == null || playlistId.isEmpty()) playlistId = currentPlaylistId;
             if (playlistId == null || playlistId.isEmpty()) {
-                Log.w(TAG, "Toolbar Share action found, but Search skipped: playlist ID is unavailable");
+                Log.w(TAG, "Share action found, but no playlist ID was present in its native command model");
                 return;
             }
+            currentPlaylistId = playlistId;
 
             Object searchCommand = buildPlaylistSearchCommand(playlistId);
             Object builder = invoke(button, "toBuilder");
             invoke(builder, "copyOnWrite");
             Object mutableButton = readField(builder, "instance");
 
-            Field commandField = findFieldByType(mutableButton, Class.forName("Laknd"));
-            writeField(mutableButton, commandField.getName(), searchCommand);
+            // The Share action's primary click command is Lakdq.r in YTM 9.50.51.
+            // Do not pick the first Laknd field: q/r/s are different command slots.
+            writeField(mutableButton, "r", searchCommand);
             replaceIconField(mutableButton);
             try { replaceLabelField(mutableButton, "u"); } catch (Throwable ignored) {}
             try { replaceNestedLabelField(mutableButton, "v"); } catch (Throwable ignored) {}
@@ -237,6 +241,92 @@ public final class PlaylistNavigationSearch {
         } catch (Throwable error) {
             Log.e(TAG, "Could not clone Share into a separate playlist Search toolbar item; original controls remain unchanged", error);
         }
+    }
+
+    /**
+     * The Lhck argument previously used for playlist capture is a BrowseModel:
+     * its b() accessor returns the status string, not a browse ID. Resolve the
+     * playlist ID from the bound Share action's nested command protobuf instead.
+     */
+    private static String findPlaylistIdInAction(Object action) {
+        try {
+            return findPlaylistIdInObject(action, new IdentityHashMap<Object, Boolean>(), 0, new int[]{0});
+        } catch (Throwable error) {
+            Log.w(TAG, "Could not inspect the Share command for a playlist ID", error);
+            return null;
+        }
+    }
+
+    private static String findPlaylistIdInObject(
+            Object value, IdentityHashMap<Object, Boolean> seen, int depth, int[] visited) {
+        if (value == null || depth > 8 || visited[0]++ > 256) return null;
+        if (value instanceof String) return extractPlaylistId((String) value);
+        if (value instanceof CharSequence) return extractPlaylistId(value.toString());
+        if (value instanceof byte[]) {
+            return extractPlaylistId(new String((byte[]) value, StandardCharsets.UTF_8));
+        }
+        Class<?> type = value.getClass();
+        if (type.isPrimitive() || value instanceof Number || value instanceof Boolean
+                || value instanceof Character || value instanceof Enum<?> || value instanceof Class<?>) return null;
+        if (seen.put(value, Boolean.TRUE) != null) return null;
+
+        if (type.isArray()) {
+            int length = Math.min(Array.getLength(value), 128);
+            for (int i = 0; i < length; i++) {
+                String found = findPlaylistIdInObject(Array.get(value, i), seen, depth + 1, visited);
+                if (found != null) return found;
+            }
+            return null;
+        }
+        if (value instanceof Iterable<?>) {
+            for (Object item : (Iterable<?>) value) {
+                String found = findPlaylistIdInObject(item, seen, depth + 1, visited);
+                if (found != null) return found;
+            }
+        }
+
+        // j$.util.Optional is deliberately treated reflectively to avoid a hard
+        // compile-time dependency on the desugared library type.
+        if (type.getName().endsWith("Optional")) {
+            try {
+                Object present = type.getMethod("isPresent").invoke(value);
+                if (Boolean.TRUE.equals(present)) {
+                    Object nested = type.getMethod("get").invoke(value);
+                    String found = findPlaylistIdInObject(nested, seen, depth + 1, visited);
+                    if (found != null) return found;
+                }
+            } catch (Throwable ignored) {}
+        }
+
+        for (Class<?> current = type; current != null && current != Object.class; current = current.getSuperclass()) {
+            for (Field field : current.getDeclaredFields()) {
+                if (java.lang.reflect.Modifier.isStatic(field.getModifiers())
+                        || field.getType().isPrimitive()) continue;
+                try {
+                    field.setAccessible(true);
+                    String found = findPlaylistIdInObject(field.get(value), seen, depth + 1, visited);
+                    if (found != null) return found;
+                } catch (Throwable ignored) {}
+            }
+        }
+        return null;
+    }
+
+    private static String extractPlaylistId(String text) {
+        if (text == null || text.isEmpty()) return null;
+        String candidate = text.trim();
+        if (candidate.startsWith("VL")) candidate = candidate.substring(2);
+        if (isPlaylistId(candidate)) return candidate;
+
+        java.util.regex.Matcher matcher = Pattern.compile(
+                "(?:VL)?(?:PL|UU|LL|FL|OLAK5uy_|MPSP)[A-Za-z0-9_-]{8,64}")
+                .matcher(text);
+        while (matcher.find()) {
+            candidate = matcher.group();
+            if (candidate.startsWith("VL")) candidate = candidate.substring(2);
+            if (isPlaylistId(candidate)) return candidate;
+        }
+        return null;
     }
 
     private static Field findFieldByType(Object target, Class<?> expectedType) throws Exception {
