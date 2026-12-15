@@ -83,7 +83,7 @@ public final class PlaylistNavigationSearch {
             invoke(preference, "setTitle", new Class<?>[]{CharSequence.class}, "Find in playlist");
             invoke(preference, "setSummary", new Class<?>[]{CharSequence.class},
                     "Add a separate Search button beside the existing playlist header actions.");
-            invoke(preference, "setDefaultValue", new Class<?>[]{Object.class}, Boolean.FALSE);
+            invoke(preference, "setDefaultValue", new Class<?>[]{Object.class}, Boolean.TRUE);
             invoke(preference, "setPersistent", new Class<?>[]{boolean.class}, true);
             invoke(preference, "setOrder", new Class<?>[]{int.class}, 10000);
 
