@@ -1,3 +1,9 @@
+## [1.2.1](https://github.com/viiktr/ytm-playlist-navigation-search/compare/v1.2.0...v1.2.1) (2026-12-15)
+
+### 🐛 Bug Fixes
+
+* use p0 for static playlist page model hook ([2e9ac88](https://github.com/viiktr/ytm-playlist-navigation-search/commit/2e9ac8862b2b99c3f30ba50188176495aef6a84b))
+
 ## [1.2.0](https://github.com/viiktr/ytm-playlist-navigation-search/compare/v1.1.2...v1.2.0) (2026-12-15)
 
 ### ✨ New Features
