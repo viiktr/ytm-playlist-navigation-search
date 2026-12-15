@@ -1,7 +1,7 @@
 {
-  "created_at": "2026-12-15T07:28:10",
-  "description": "## [1.2.1](https://github.com/viiktr/ytm-playlist-navigation-search/compare/v1.2.0...v1.2.1) (2026-12-15)\n\n### 🐛 Bug Fixes\n\n* use p0 for static playlist page model hook ([2e9ac88](https://github.com/viiktr/ytm-playlist-navigation-search/commit/2e9ac8862b2b99c3f30ba50188176495aef6a84b))",
-  "download_url": "https://github.com/viiktr/ytm-playlist-navigation-search/releases/download/v1.2.1/patches-1.2.1.mpp",
+  "created_at": "2026-12-15T08:18:24",
+  "description": "## [1.2.2](https://github.com/viiktr/ytm-playlist-navigation-search/compare/v1.2.1...v1.2.2) (2026-12-15)\n\n### 🐛 Bug Fixes\n\n* build playlist search from Share toolbar action model ([48e4138](https://github.com/viiktr/ytm-playlist-navigation-search/commit/48e413819a0acbc5332861129a5304394c34b696))\n* insert search action through playlist toolbar model list ([c2be5b7](https://github.com/viiktr/ytm-playlist-navigation-search/commit/c2be5b722324948649bf50c8e98df80c1affac7f))",
+  "download_url": "https://github.com/viiktr/ytm-playlist-navigation-search/releases/download/v1.2.2/patches-1.2.2.mpp",
   "signature_download_url": "",
-  "version": "1.2.1"
+  "version": "1.2.2"
 }
