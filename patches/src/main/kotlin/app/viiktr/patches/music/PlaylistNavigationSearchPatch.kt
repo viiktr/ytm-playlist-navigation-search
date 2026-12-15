@@ -102,9 +102,5 @@ val playlistNavigationSearchPatch = patch(
             """.trimIndent()
         )
 
-        playlistHeaderButtonFingerprint.method.addInstruction(
-            0,
-            "invoke-static/range { p0 .. p5 }, $EXTENSION_CLASS->addSearchButtonBesideComments(Ljava/lang/Object;Ljava/lang/Object;Ljava/lang/Object;Ljava/lang/Object;II)V"
-        )
     }
 }
