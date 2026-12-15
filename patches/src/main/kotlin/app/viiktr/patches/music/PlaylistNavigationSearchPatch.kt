@@ -91,7 +91,7 @@ val playlistNavigationSearchPatch = patch(
 
         playlistPageModelFingerprint.method.addInstruction(
             0,
-            "invoke-static { p0 }, $EXTENSION_CLASS->capturePlaylistId(Ljava/lang/Object;)V"
+            "invoke-static { p1 }, $EXTENSION_CLASS->capturePlaylistId(Ljava/lang/Object;)V"
         )
 
         playlistHeaderButtonListFingerprint.method.addInstruction(
