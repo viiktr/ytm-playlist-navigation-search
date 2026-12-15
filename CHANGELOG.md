@@ -1,3 +1,9 @@
+## [1.3.3](https://github.com/viiktr/ytm-playlist-navigation-search/compare/v1.3.2...v1.3.3) (2026-12-15)
+
+### 🐛 Bug Fixes
+
+* replace playlist Share with Search in place ([#11](https://github.com/viiktr/ytm-playlist-navigation-search/issues/11)) ([0c63b9b](https://github.com/viiktr/ytm-playlist-navigation-search/commit/0c63b9b57c8170eaea699647b71346acdc87cb15))
+
 ## [1.3.2](https://github.com/viiktr/ytm-playlist-navigation-search/compare/v1.3.1...v1.3.2) (2026-12-15)
 
 ### 🐛 Bug Fixes
