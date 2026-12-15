@@ -204,6 +204,7 @@ public final class PlaylistNavigationSearch {
      * The clone is passed back through Lhjj.b(...), so YouTube Music creates
      * the view and its normal native command-dispatch listener.
      */
+    // Keep YTM's desugared Optional opaque: the injected hook passes its runtime instance through reflection.
     public static void addSearchButtonBesideShare(
             Object presenter, android.view.Menu menu, Object button, Object optional, int group, int order) {
         if (presenter == null || menu == null || button == null || !isEnabled(presenter)) return;
