@@ -5,6 +5,7 @@ import android.content.SharedPreferences;
 import android.os.Handler;
 import android.os.Looper;
 import android.util.Log;
+import android.view.MenuItem;
 
 import java.io.ByteArrayOutputStream;
 import java.lang.ref.WeakReference;
@@ -215,10 +216,56 @@ public final class PlaylistNavigationSearch {
 
             Object searchButton = invoke(builder, "build");
             Method binder = findToolbarBinder(presenter, menu, button, optional);
+
+            // Remember existing MenuItems so we can identify the exact item
+            // created by YTM's native binder without depending on obfuscated IDs.
+            IdentityHashMap<MenuItem, Boolean> existingItems = new IdentityHashMap<>();
+            for (int i = 0; i < menu.size(); i++) {
+                existingItems.put(menu.getItem(i), Boolean.TRUE);
+            }
+
             binder.invoke(presenter, menu, searchButton, optional, group, order);
+
+            // Morphe PR #5200 uses SHOW_AS_ACTION_ALWAYS for the playlist-page
+            // Search action. YTM's action-model binder otherwise inherits the
+            // Share item's overflow placement, leaving Search in the 3-dot menu.
+            forceSearchActionVisible(menu, existingItems);
             Log.i(TAG, "Added native Find in playlist button before Share for playlist " + playlistId);
         } catch (Throwable error) {
             Log.e(TAG, "Could not clone Share into a separate playlist Search toolbar item; original controls remain unchanged", error);
+        }
+    }
+
+    /**
+     * Forces the newly bound Find in playlist item into the visible action bar.
+     * This mirrors Morphe's PlaylistSearchPatch menuItem.setShowAsAction(ALWAYS).
+     */
+    private static void forceSearchActionVisible(
+            android.view.Menu menu, IdentityHashMap<MenuItem, Boolean> existingItems) {
+        boolean found = false;
+        for (int i = 0; i < menu.size(); i++) {
+            MenuItem item = menu.getItem(i);
+            if (item == null) continue;
+
+            CharSequence title = item.getTitle();
+            boolean isNewItem = !existingItems.containsKey(item);
+            boolean isSearchTitle = title != null
+                    && "Find in playlist".contentEquals(title);
+
+            if (isNewItem || isSearchTitle) {
+                item.setTitle("Find in playlist");
+                item.setShowAsAction(MenuItem.SHOW_AS_ACTION_ALWAYS);
+                item.setVisible(true);
+                Log.i(TAG, "Forced Find in playlist into the visible action bar; itemId="
+                        + item.getItemId() + ", wasNew=" + isNewItem);
+                found = true;
+                if (isSearchTitle) return;
+            }
+        }
+
+        if (!found) {
+            Log.w(TAG, "Native binder returned without an identifiable Search MenuItem; "
+                    + "action-bar placement could not be forced. menuSize=" + menu.size());
         }
     }
 
