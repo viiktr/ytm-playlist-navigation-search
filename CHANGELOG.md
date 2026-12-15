@@ -1,3 +1,9 @@
+## [1.3.0-dev.3](https://github.com/viiktr/ytm-playlist-navigation-search/compare/v1.3.0-dev.2...v1.3.0-dev.3) (2026-12-15)
+
+### 🐛 Bug Fixes
+
+* match injected playlist toolbar hook descriptor ([370ba07](https://github.com/viiktr/ytm-playlist-navigation-search/commit/370ba072735b4355ed15fb4184e14f91d4a5d3d8))
+
 ## [1.3.0-dev.2](https://github.com/viiktr/ytm-playlist-navigation-search/compare/v1.3.0-dev.1...v1.3.0-dev.2) (2026-12-15)
 
 ### 🐛 Bug Fixes
