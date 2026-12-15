@@ -5,7 +5,6 @@ import android.content.SharedPreferences;
 import android.os.Handler;
 import android.os.Looper;
 import android.util.Log;
-import android.view.MenuItem;
 
 import java.io.ByteArrayOutputStream;
 import java.lang.ref.WeakReference;
@@ -179,93 +178,42 @@ public final class PlaylistNavigationSearch {
     }
 
     /**
-     * Adds a second native toolbar item immediately alongside the existing
-     * Comments item. The original Comments model is never modified.
-     *
-     * The clone is passed back through Lhjj.b(...), so YouTube Music creates
-     * the view and its normal native command-dispatch listener.
+     * Replaces the existing Share action model with Search at the same native
+     * binding point. YTM therefore keeps the exact position and visibility that
+     * Share already had in the playlist header row.
      */
-    // Keep YTM's desugared Optional opaque: the injected hook passes its runtime instance through reflection.
-    public static void addSearchButtonBesideShare(
-            Object presenter, android.view.Menu menu, Object button, Object optional, int group, int order) {
-        if (presenter == null || menu == null || button == null || !isEnabled(presenter)) return;
+    public static Object replaceShareWithSearchButton(Object presenter, Object button) {
+        if (button == null || !isEnabled(presenter)) return button;
 
         try {
             Object icon = readField(button, "m");
-            if (icon == null || readIntField(icon, "b") != SHARE_ICON_TYPE) return;
+            if (icon == null || readIntField(icon, "b") != SHARE_ICON_TYPE) return button;
 
-            currentPlaylistId = null;
             String playlistId = findPlaylistIdInAction(button);
             if (playlistId == null || playlistId.isEmpty()) {
-                Log.w(TAG, "Share action found, but no playlist ID was present in its native command model");
-                return;
+                Log.w(TAG, "Share action found, but no playlist ID was present; leaving Share unchanged");
+                return button;
             }
             currentPlaylistId = playlistId;
 
-            Object searchCommand = buildPlaylistSearchCommand(playlistId);
             Object builder = invoke(button, "toBuilder");
             invoke(builder, "copyOnWrite");
             Object mutableButton = readField(builder, "instance");
 
-            // The Share action's primary click command is Lakdq.r in YTM 9.50.51.
-            // Do not pick the first Laknd field: q/r/s are different command slots.
-            writeField(mutableButton, "r", searchCommand);
+            // Replace the primary click command and icon on a protobuf clone.
+            // YTM binds this replacement in Share's original menu position.
+            writeField(mutableButton, "r", buildPlaylistSearchCommand(playlistId));
             replaceIconField(mutableButton);
             try { replaceLabelField(mutableButton, "u"); } catch (Throwable ignored) {}
             try { replaceNestedLabelField(mutableButton, "v"); } catch (Throwable ignored) {}
 
-            Object searchButton = invoke(builder, "build");
-            Method binder = findToolbarBinder(presenter, menu, button, optional);
-
-            // Remember existing MenuItems so we can identify the exact item
-            // created by YTM's native binder without depending on obfuscated IDs.
-            IdentityHashMap<MenuItem, Boolean> existingItems = new IdentityHashMap<>();
-            for (int i = 0; i < menu.size(); i++) {
-                existingItems.put(menu.getItem(i), Boolean.TRUE);
-            }
-
-            binder.invoke(presenter, menu, searchButton, optional, group, order);
-
-            // Morphe PR #5200 uses SHOW_AS_ACTION_ALWAYS for the playlist-page
-            // Search action. YTM's action-model binder otherwise inherits the
-            // Share item's overflow placement, leaving Search in the 3-dot menu.
-            forceSearchActionVisible(menu, existingItems);
-            Log.i(TAG, "Added native Find in playlist button before Share for playlist " + playlistId);
+            Object replacement = invoke(builder, "build");
+            Log.i(TAG, "Replaced playlist Share action with Find in playlist at its original position; playlist="
+                    + playlistId);
+            return replacement;
         } catch (Throwable error) {
-            Log.e(TAG, "Could not clone Share into a separate playlist Search toolbar item; original controls remain unchanged", error);
-        }
-    }
-
-    /**
-     * Forces the newly bound Find in playlist item into the visible action bar.
-     * This mirrors Morphe's PlaylistSearchPatch menuItem.setShowAsAction(ALWAYS).
-     */
-    private static void forceSearchActionVisible(
-            android.view.Menu menu, IdentityHashMap<MenuItem, Boolean> existingItems) {
-        boolean found = false;
-        for (int i = 0; i < menu.size(); i++) {
-            MenuItem item = menu.getItem(i);
-            if (item == null) continue;
-
-            CharSequence title = item.getTitle();
-            boolean isNewItem = !existingItems.containsKey(item);
-            boolean isSearchTitle = title != null
-                    && "Find in playlist".contentEquals(title);
-
-            if (isNewItem || isSearchTitle) {
-                item.setTitle("Find in playlist");
-                item.setShowAsAction(MenuItem.SHOW_AS_ACTION_ALWAYS);
-                item.setVisible(true);
-                Log.i(TAG, "Forced Find in playlist into the visible action bar; itemId="
-                        + item.getItemId() + ", wasNew=" + isNewItem);
-                found = true;
-                if (isSearchTitle) return;
-            }
-        }
-
-        if (!found) {
-            Log.w(TAG, "Native binder returned without an identifiable Search MenuItem; "
-                    + "action-bar placement could not be forced. menuSize=" + menu.size());
+            Log.e(TAG, "Could not replace playlist Share with Search; preserving original Share action", error);
+            return button;
         }
     }
 
