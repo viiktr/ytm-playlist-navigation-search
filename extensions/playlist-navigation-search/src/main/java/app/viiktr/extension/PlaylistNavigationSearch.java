@@ -293,7 +293,7 @@ public final class PlaylistNavigationSearch {
             Class<?> manager = Class.forName("androidx.preference.PreferenceManager");
             Method getPreferences = manager.getMethod("getDefaultSharedPreferences", Context.class);
             SharedPreferences preferences = (SharedPreferences) getPreferences.invoke(null, activity);
-            return preferences.getBoolean(SETTING_KEY, false);
+            return preferences.getBoolean(SETTING_KEY, true);
         } catch (Throwable error) {
             return false;
         }
