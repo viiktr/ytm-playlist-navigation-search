@@ -11,7 +11,6 @@ private const val EXTENSION_CLASS =
 
 private const val ADD_ON_PREFERENCES = "morphe_addon_prefs.xml"
 private const val SETTING_KEY = "morphe_music_playlist_navigation_search"
-private const val HIDE_SHARE_SETTING_KEY = "morphe_music_playlist_navigation_search_hide_share"
 
 private val playlistHeaderButtonFingerprint = Fingerprint(
     definingClass = "Lhjj;",
@@ -23,17 +22,6 @@ private val playlistHeaderButtonFingerprint = Fingerprint(
         "Lj$/util/Optional;",
         "I",
         "I"
-    )
-)
-
-private val playlistHeaderButtonListFingerprint = Fingerprint(
-    definingClass = "Lhjj;",
-    name = "c",
-    returnType = "V",
-    parameters = listOf(
-        "Landroid/view/Menu;",
-        "Ljava/util/List;",
-        "Z"
     )
 )
 
@@ -52,19 +40,13 @@ val playlistNavigationSearchPatch = patch(
                 <PreferenceScreen
                     android:key="morphe_music_playlist_navigation_search_screen"
                     android:title="Playlist navigation search"
-                    android:summary="Control the native playlist Search and Share header actions.">
+                    android:summary="Replace the playlist Share button with Find in playlist.">
                     <app.morphe.extension.shared.settings.preference.BooleanSettingPreference
                         android:key="$SETTING_KEY"
                         android:title="Show Find in playlist button"
-                        android:summaryOn="A separate native Search button is shown in the playlist header."
-                        android:summaryOff="The additional Search button is hidden."
+                        android:summaryOn="The Share position becomes Find in playlist."
+                        android:summaryOff="The original Share button is kept."
                         android:defaultValue="true" />
-                    <app.morphe.extension.shared.settings.preference.BooleanSettingPreference
-                        android:key="$HIDE_SHARE_SETTING_KEY"
-                        android:title="Hide playlist Share button"
-                        android:summaryOn="Share is hidden from the playlist header."
-                        android:summaryOff="The original Share button remains visible."
-                        android:defaultValue="false" />
                 </PreferenceScreen>
             </screen>
         """.trimIndent()
@@ -82,20 +64,15 @@ val playlistNavigationSearchPatch = patch(
             }
         )
 
-        playlistHeaderButtonListFingerprint.method.addInstruction(
-            0,
-            """
-                invoke-static { p0, p2 }, $EXTENSION_CLASS->filterShareButtonList(Ljava/lang/Object;Ljava/util/List;)Ljava/util/List;
-                move-result-object p2
-            """.trimIndent()
-        )
-
-        // Hook each native toolbar action at the point where YTM binds it.
-        // When the Share action is encountered, clone it as Search and feed
-        // the clone back through the same binder; the Search icon prevents recursion.
+        // Replace the Share model before YTM binds it. Because the replacement
+        // occupies Share's original action slot, it inherits Share's visible
+        // placement and does not create another overflow-menu entry.
         playlistHeaderButtonFingerprint.method.addInstruction(
             0,
-            "invoke-static/range { p0 .. p5 }, $EXTENSION_CLASS->addSearchButtonBesideShare(Ljava/lang/Object;Landroid/view/Menu;Ljava/lang/Object;Ljava/lang/Object;II)V"
+            """
+                invoke-static { p0, p2 }, $EXTENSION_CLASS->replaceShareWithSearchButton(Ljava/lang/Object;Ljava/lang/Object;)Ljava/lang/Object;
+                move-result-object p2
+            """.trimIndent()
         )
 
     }
