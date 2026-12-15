@@ -1,7 +1,7 @@
 {
-  "created_at": "2026-12-14T22:23:53",
-  "description": "## [1.1.2](https://github.com/viiktr/ytm-playlist-navigation-search/compare/v1.1.1...v1.1.2) (2026-12-14)\n\n### 🐛 Bug Fixes\n\n* improve playlist header Share detection ([47fbb05](https://github.com/viiktr/ytm-playlist-navigation-search/commit/47fbb054857cd220599fcc1a3897405b0e5a0ec1))",
-  "download_url": "https://github.com/viiktr/ytm-playlist-navigation-search/releases/download/v1.1.2/patches-1.1.2.mpp",
+  "created_at": "2026-12-15T07:19:11",
+  "description": "## [1.2.0](https://github.com/viiktr/ytm-playlist-navigation-search/compare/v1.1.2...v1.2.0) (2026-12-15)\n\n### ✨ New Features\n\n* add separate playlist search button beside header actions ([49e307e](https://github.com/viiktr/ytm-playlist-navigation-search/commit/49e307e576681161f5be0b335ff6136f460de43f))",
+  "download_url": "https://github.com/viiktr/ytm-playlist-navigation-search/releases/download/v1.2.0/patches-1.2.0.mpp",
   "signature_download_url": "",
-  "version": "1.1.2"
+  "version": "1.2.0"
 }
