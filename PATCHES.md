@@ -1,6 +1,6 @@
 # Patches
 
-> Generated from `patches-list.json` — **v1.1.2** (`main`) · **1 patch** across **1 app** · back to [README](README.md)
+> Generated from `patches-list.json` — **v1.2.0** (`main`) · **1 patch** across **1 app** · back to [README](README.md)
 
 ---
 
@@ -10,6 +10,6 @@
 
 | Patch | Details |
 |---|---|
-| **Playlist Header Search (experimental)** | Replaces the playlist header Share button with native playlist search. |
+| **Playlist navigation search** | Adds a separate native Find in playlist button beside the existing playlist header actions. |
 
 ---

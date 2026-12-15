@@ -1,3 +1,9 @@
+## [1.2.0](https://github.com/viiktr/ytm-playlist-navigation-search/compare/v1.1.2...v1.2.0) (2026-12-15)
+
+### ✨ New Features
+
+* add separate playlist search button beside header actions ([49e307e](https://github.com/viiktr/ytm-playlist-navigation-search/commit/49e307e576681161f5be0b335ff6136f460de43f))
+
 ## [1.1.2](https://github.com/viiktr/ytm-playlist-navigation-search/compare/v1.1.1...v1.1.2) (2026-12-14)
 
 ### 🐛 Bug Fixes
