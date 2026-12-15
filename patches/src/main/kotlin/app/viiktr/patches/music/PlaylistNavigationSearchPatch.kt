@@ -71,7 +71,7 @@ val playlistNavigationSearchPatch = patch(
             0,
             """
                 invoke-static { p0, p1 }, $EXTENSION_CLASS->replaceShareWithSearchButton(Ljava/lang/Object;Ljava/lang/Object;)Ljava/lang/Object;
-                move-result-object p2
+                move-result-object p1
             """.trimIndent()
         )
 
