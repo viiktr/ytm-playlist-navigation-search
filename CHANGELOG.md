@@ -1,3 +1,10 @@
+## [1.2.2](https://github.com/viiktr/ytm-playlist-navigation-search/compare/v1.2.1...v1.2.2) (2026-12-15)
+
+### 🐛 Bug Fixes
+
+* build playlist search from Share toolbar action model ([48e4138](https://github.com/viiktr/ytm-playlist-navigation-search/commit/48e413819a0acbc5332861129a5304394c34b696))
+* insert search action through playlist toolbar model list ([c2be5b7](https://github.com/viiktr/ytm-playlist-navigation-search/commit/c2be5b722324948649bf50c8e98df80c1affac7f))
+
 ## [1.2.1](https://github.com/viiktr/ytm-playlist-navigation-search/compare/v1.2.0...v1.2.1) (2026-12-15)
 
 ### 🐛 Bug Fixes
