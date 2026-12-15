@@ -1,34 +1,34 @@
 # YouTube Music Playlist Navigation Search
 
-A standalone Morphe patch project for YouTube Music.
+A Morphe patch project targeting YouTube Music **9.50.51** (version code **95051240**, arm64-v8a).
 
-## Planned feature
+## Intended behavior
 
-Replace the playlist header's **Comments** button with YouTube Music's native **Find in playlist** action when enabled.
-
-### Planned setting
-
-- **Enable Search from the Playlist screen**
-- Description: **This will remove the comments button.**
-- Default: **Off**
-
-When disabled, the original Comments button must remain unchanged. When enabled, the replacement must invoke YouTube Music's playlist-scoped filtering action, not global search or a custom search screen. The existing overflow-menu action must remain untouched.
+- Adds a separate magnifying-glass **Find in playlist** button beside the existing playlist header actions.
+- Opens YouTube Music's native playlist-filter-search route for the current playlist.
+- Leaves the existing Share action visible by default.
+- Provides Appearance settings to show/hide the Find in playlist button and, optionally, hide the playlist Share button.
+- Does not replace Share or change playlist visibility.
 
 ## Compatibility
 
-- Development target: YouTube Music **9.50.51** (experimental).
-- Exact APK-level compatibility and runtime behavior have not yet been verified.
+- YouTube Music: **9.50.51**
+- Version code: **95051240**
+- ABI: **arm64-v8a**
+- Target APK SHA-256: `63d6a062fdc9913d36f2459b3adb47e6af75fa8f31c9531d03ca0c7ec161c7b5`
 
-## Development status
+## Current release
 
-**Not yet functional.**
+The latest published package is [v1.2.1](https://github.com/viiktr/ytm-playlist-navigation-search/releases/tag/v1.2.1). Download [patches-1.2.1.mpp](https://github.com/viiktr/ytm-playlist-navigation-search/releases/download/v1.2.1/patches-1.2.1.mpp).
 
-The repository currently has a successful template build and a generated Morphe bundle, but the generated `patches-list.json` contains an empty `patches` array. The bundle is therefore a project scaffold, not an installable feature patch. Do not install or rely on release v1.0.0 for the requested behavior.
+The build and MPP packaging succeeded. The patch remains **experimental and not yet device-verified**: successful compilation does not confirm that the button appears or that native playlist search opens correctly at runtime.
 
-The native route is now better understood from a decompilation of YouTube Music 9.42.52 (reference only, not the 9.50.51 target): the playlist-filter action is an `aotp` protobuf extension on the `ajwo` command. The app's `gez.h(ajwo, affd)` handler reads the playlist ID from that extension, creates `PlaylistFilterSearchInputFragment` (`ilc`), passes the ID as `playlist_id`, and opens the fragment. The fragment then uses playlist-scoped filtering through `FEplaylist_filter_search`.
+## Testing
 
-The native browse ID `FEplaylist_filter_search` is confirmed, but the Android Auto bridge alone is **not** a complete implementation. In YouTube Music 9.42.52's decompiled `PlaylistFilterSearchDataService`, the browse request also carries playlist-filter form data: the playlist ID and the identifiers of the playlist videos to be searched. Morphe's `patch_requestBrowse` bridge only sets a browse ID and sends the request; it does not populate that form data or open the filter-input fragment. It therefore cannot safely replace the `aotp` command path by itself.
+1. Import the MPP into Morphe Manager and apply the patch to the matching YouTube Music version.
+2. Confirm YouTube Music opens without a verifier crash.
+3. Open one of your playlists and check for the separate Search icon beside the existing header actions.
+4. Confirm Share remains visible by default.
+5. Test the native playlist search route.
 
-The confirmed native UI route remains the `aotp` protobuf extension on the `ajwo` command: the app's `gez.h(ajwo, affd)` handler reads the playlist ID, creates `PlaylistFilterSearchInputFragment` (`ilc`), passes the ID as `playlist_id`, and opens the fragment. The fragment then uses playlist-scoped filtering through `FEplaylist_filter_search`. This is based on 9.42.52 reference code, not verified 9.50.51 code.
-
-Morphe also exposes a promising interception point for preserving the existing header button's layout: `LithoButtonCommandFingerprint` identifies a command executor used when a Litho button is tapped. The remaining work is to identify the Music-specific playlist-header Comments command and its 9.50.51 fingerprint, then connect it to the native browse-client bridge. `PlaylistPageFilter` already recognizes playlist page headers and can capture a page playlist ID, but its current page capture is gated by Downloads' flyout-menu override. The new patch must provide its own reliable page-ID capture and must not alter player action buttons.
+Please report whether the app opens and whether the Search icon appears; these are separate runtime checks.

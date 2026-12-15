@@ -49,7 +49,7 @@ val playlistNavigationSearchPatch = patch(
     name = "Playlist navigation search",
     description = "Adds a separate native Find in playlist button beside the existing playlist header actions."
 ) {
-    extendWith("extensions/extension.mpe")
+    extendWith("extensions/playlist-navigation-search.mpe")
     compatibleWith(COMPATIBILITY_YOUTUBE_MUSIC)
 
     execute {
@@ -91,7 +91,7 @@ val playlistNavigationSearchPatch = patch(
 
         playlistPageModelFingerprint.method.addInstruction(
             0,
-            "invoke-static { p0 }, $EXTENSION_CLASS->capturePlaylistId(Ljava/lang/Object;)V"
+            "invoke-static/range { p0 .. p0 }, $EXTENSION_CLASS->capturePlaylistId(Ljava/lang/Object;)V"
         )
 
         playlistHeaderButtonListFingerprint.method.addInstruction(
@@ -102,9 +102,13 @@ val playlistNavigationSearchPatch = patch(
             """.trimIndent()
         )
 
+        // Hook each native toolbar action at the point where YTM binds it.
+        // When the Share action is encountered, clone it as Search and feed
+        // the clone back through the same binder; the Search icon prevents recursion.
         playlistHeaderButtonFingerprint.method.addInstruction(
             0,
-            "invoke-static/range { p0 .. p5 }, $EXTENSION_CLASS->addSearchButtonBesideComments(Ljava/lang/Object;Ljava/lang/Object;Ljava/lang/Object;Ljava/lang/Object;II)V"
+            "invoke-static/range { p0 .. p5 }, $EXTENSION_CLASS->addSearchButtonBesideShare(Ljava/lang/Object;Landroid/view/Menu;Ljava/lang/Object;Lj$/util/Optional;II)V"
         )
+
     }
 }
