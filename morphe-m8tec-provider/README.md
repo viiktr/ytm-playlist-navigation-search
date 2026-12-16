@@ -1,9 +1,25 @@
 # Apple (m8tec) animated artwork provider — Morphe integration
 
-This branch holds the provider adapter and integration work for adding **Apple (m8tec)**
-as a separate source in Morphe's existing YouTube Music **Animated artwork** patch.
+This repository contains the experimental work for adding **Apple (m8tec)** as a
+separate provider in Morphe's existing YouTube Music **Animated artwork** patch.
 
-## Source API verified from m8tec's upstream implementation
+## Add to Morphe
+
+The Morphe source deep-link format for this repository is:
+
+[Add Apple Animated Artwork to Morphe](https://morphe.software/add-source?github=viiktr/ytm-playlist-navigation-search&name=Apple%20Animated%20Artwork)
+
+**Important:** this link is prepared but is not ready for installation yet. The repository
+currently contains an adapter and integration notes, not a complete Morphe patch source
+with a compiled/published `.mpp` bundle and source metadata. Morphe may reject it or show
+no usable patches until the actual integration and release are published.
+
+Once the provider is integrated into the Morphe patch project and its release is published,
+the link should point to that dedicated Morphe patch-source repository instead. For manual
+source addition, Morphe accepts a GitHub repository URL; it does not install a standalone
+Java source file or README.
+
+## m8tec API
 
 - Base URL: `https://artwork.m8tec.top`
 - Endpoint: `GET /api/v1/artwork/search`
@@ -12,30 +28,36 @@ as a separate source in Morphe's existing YouTube Music **Animated artwork** pat
 - Successful JSON fields: `url`, `url_tall`, `artist`, `album`, `isCached`
 - `url` and `url_tall` are HLS playlist URLs; HTTP 404 means no animated artwork.
 
-The API requires artist and album, so the integration must wait for album metadata
-and retry after the album is populated. The adapter returns the square `url`, then
-Morphe's existing HLS variant resolver/downloader and MP4 cache can be reused.
+The API requires artist and album metadata. The integration therefore needs to wait until
+album metadata is available and retry when it is populated. The square `url` can then be
+passed through Morphe's existing HLS resolver/downloader and MP4 cache.
 
-## Intended source integration
+## Intended Morphe integration
 
-In Morphe's upstream source:
+In the full Morphe patches source:
 
 1. Add `M8TEC("_m8tec")` to `AnimatedArtworkPatch.ArtworkSource`.
-2. Add `Settings.M8TEC_ARTWORK` and include it in the master ENABLED and fullscreen
-   preference dependencies.
-3. Add a visible switch to the existing Animated artwork preference screen.
-4. Add M8tec to `ANIMATED_ARTWORK_PRIORITY`'s enum options.
-5. Dispatch M8TEC to `M8tecArtworkCatalog.findMotionArtwork(song.artist, song.album, song.title)`.
-6. Feed the returned playlist URL through `HlsDownloader.getVariantUrls()` and the
-   existing square artwork downloader, preserving Apple Music's display mode.
-7. Give M8tec a distinct cache suffix so it cannot collide with Apple Music files.
+2. Add an independent `Settings.M8TEC_ARTWORK` preference and include it in the master
+   enabled/fullscreen preference dependencies.
+3. Add a visible m8tec switch to the existing Animated artwork settings screen.
+4. Add M8tec to the `ANIMATED_ARTWORK_PRIORITY` options.
+5. Dispatch the provider to
+   `M8tecArtworkCatalog.findMotionArtwork(song.artist, song.album, song.title)`.
+6. Pass the returned HLS playlist through the existing variant resolver and downloader.
+7. Use a distinct cache suffix so m8tec files cannot collide with Apple Music artwork.
 
-The existing Apple Music provider remains unchanged.
+The existing Apple Music, Spotify Canvas, and Yandex Music providers must remain intact.
+The new provider should be independently switchable and participate in the existing
+provider priority/fallback behavior.
 
 ## Current status
 
-The adapter is committed as a source-integration component. It is **not yet wired into
-Morphe's upstream patch, has not been compiled against Morphe, and is not an installable
-`.mpp` yet**. This repository is a separate YTM patch project, not a Morphe source fork.
-A build must run against the full Morphe source tree after the integration changes are
-applied. Do not install this adapter by itself.
+- [`M8tecArtworkCatalog.java`](M8tecArtworkCatalog.java): experimental API adapter.
+- The adapter and this documentation are committed on the
+  `feature/m8tec-animated-artwork` branch.
+- The adapter has **not** yet been wired into Morphe's actual Animated artwork patch.
+- It has **not** been compiled against the full Morphe source tree or released as an
+  installable `.mpp`.
+
+Do not install this repository as a working m8tec provider yet. The add-source link above
+is a prepared deep link, not proof that the repository is already a valid Morphe source.
