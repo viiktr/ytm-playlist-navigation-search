@@ -56,7 +56,7 @@ jobs:
 
       - name: Upload experimental MPP
         if: steps.release.outputs.new_release_published != 'true'
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: playlist-navigation-search-experimental-mpp
           path: dist/playlist-navigation-search-experimental.mpp
